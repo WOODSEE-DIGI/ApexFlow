@@ -12,6 +12,8 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            pageStrip
+
             ApexCanvasWorkspaceView(monitor: monitor)
         }
         .background(theme.base)
@@ -34,7 +36,7 @@ struct ContentView: View {
                     Image(systemName: "arrow.counterclockwise")
                         .foregroundStyle(theme.subtext1)
                 }
-                .help("Reset default layout")
+                .help("Reset current page to defaults")
             }
         }
         .sheet(isPresented: $showingThemeSettings) {
@@ -56,10 +58,39 @@ struct ContentView: View {
         }
     }
 
+    private var pageStrip: some View {
+        HStack(spacing: 6) {
+            ForEach(ApexPageKind.allCases) { kind in
+                Button {
+                    layout.selectPage(kind)
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: kind.icon)
+                            .font(.system(size: 10))
+                        Text(kind.title)
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(layout.activePageKind == kind ? theme.accent.opacity(0.25) : theme.surface0.opacity(0.5))
+                    .foregroundStyle(layout.activePageKind == kind ? theme.text : theme.subtext1)
+                    .cornerRadius(5)
+                }
+                .buttonStyle(.plain)
+                .help("\(kind.title) page")
+            }
+
+            Spacer()
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(theme.base)
+    }
+
     private var workspaceMenu: some View {
         Menu {
-            Section("Panels") {
-                ForEach(ApexPanelKind.allCases) { kind in
+            Section("Panels on \(layout.activePageKind.title)") {
+                ForEach(layout.activePageKind.allowedPanels) { kind in
                     Button {
                         layout.toggle(kind)
                     } label: {
@@ -67,6 +98,21 @@ struct ContentView: View {
                         if layout.isOpen(kind) {
                             Spacer()
                             Image(systemName: "checkmark")
+                        }
+                    }
+                }
+            }
+
+            if layout.activePageKind != .custom {
+                Section("Favorites") {
+                    ForEach(layout.activePageKind.allowedPanels) { kind in
+                        Button {
+                            layout.togglePin(kind)
+                        } label: {
+                            Label(
+                                layout.isPinned(kind) ? "Unpin \(kind.title)" : "Pin \(kind.title) to Favorites",
+                                systemImage: layout.isPinned(kind) ? "star.fill" : "star"
+                            )
                         }
                     }
                 }

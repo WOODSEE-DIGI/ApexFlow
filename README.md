@@ -35,11 +35,14 @@ Panels live on a draggable, resizable canvas and the entire colour scheme can be
 
 ## Features
 
-### Canvas Workspace
-- **Draggable, resizable panels** — Arrange CPU, Memory & Disks, Network, Connectivity, AI Model, Processes, and Storage Health however you like
-- **Persistent layout** — Panel positions, sizes and visibility are saved between launches
+### Pages & Canvas Workspace
+- **Category pages** — System, Security, Hardware, AI, plus a Favorites page
+- **Favorites** — Pin a live copy of any panel from any category onto one custom page
+- **Draggable, resizable panels** — Arrange each page's panels however you like
+- **Persistent per-page layouts** — Panel positions, sizes and visibility are saved independently
 - **Lock / unlock** — Toggle editing mode to prevent accidental moves
-- **Panel picker** — Show or hide any panel from the toolbar
+- **Workspace menu** — Show or hide panels, pin/unpin favorites, save/load/delete layouts
+- Existing single-canvas layouts are migrated to the Favorites page on first launch
 - **Native hidden-title-bar window** — Clean, compact macOS chrome
 
 ### Background Items

@@ -68,56 +68,123 @@ struct ApexCanvasTile: Identifiable, Codable, Hashable, Sendable {
 
 // MARK: - Workspace Layout State
 
-/// Tracks the tiled workspace for Apex Flow: a single canvas with movable,
-/// resizable panels. No floating windows or secondary canvases — just the
-/// existing dashboard panels arranged by the user.
+/// Tracks the tiled workspace for Apex Flow: a collection of category pages,
+/// each a movable/resizable canvas, plus a Favorites page for pinned panels.
 @Observable
 @MainActor
 final class ApexWorkspaceLayoutState {
     static let shared = ApexWorkspaceLayoutState()
 
-    private(set) var tiles: [ApexCanvasTile] = []
+    private(set) var pages: [ApexPage] = []
+    var activePageID: UUID = UUID()
     var isLocked = false
     private(set) var savedLayoutNames: [String] = []
     private(set) var currentLayoutName: String? = nil
     private(set) var highlightedKinds: Set<ApexPanelKind> = []
 
     private let defaultsKey = "apex.workspace.layout.v2"
+    private let pagesKey = "apex.workspace.pages.v1"
     private let savedLayoutsKey = "apex.workspace.savedLayouts.v1"
     private var highlightTimer: Timer?
 
-    init() {
-        loadSavedLayoutNames()
-        load()
-        if tiles.isEmpty {
-            resetDefaultLayout()
+    /// Tiles of the currently active page. All existing tile operations work
+    /// unchanged because this computed property writes back to the page array.
+    var tiles: [ApexCanvasTile] {
+        get { pages.first { $0.id == activePageID }?.tiles ?? [] }
+        set {
+            guard let idx = pages.firstIndex(where: { $0.id == activePageID }) else { return }
+            pages[idx].tiles = newValue
+            savePages()
         }
     }
 
-    // MARK: - Default layout
+    var activePage: ApexPage? { pages.first { $0.id == activePageID } }
+    var activePageKind: ApexPageKind { activePage?.kind ?? .system }
+
+    init() {
+        loadSavedLayoutNames()
+        migrateOrLoadPages()
+    }
+
+    // MARK: - Pages
+
+    func page(for kind: ApexPageKind) -> ApexPage? { pages.first { $0.kind == kind } }
+
+    func selectPage(_ kind: ApexPageKind) {
+        guard let page = page(for: kind) else { return }
+        activePageID = page.id
+        currentLayoutName = nil
+    }
+
+    /// Shows the page that normally contains a panel, then flashes it.
+    func activatePage(containing kind: ApexPanelKind) {
+        for page in pages where page.kind.allowedPanels.contains(kind) {
+            if page.tiles.contains(where: { $0.kind == kind }) {
+                activePageID = page.id
+                return
+            }
+        }
+    }
+
+    func resetActivePage() {
+        guard let idx = pages.firstIndex(where: { $0.id == activePageID }) else { return }
+        let defaultTiles = pages[idx].kind.defaultTiles
+        pages[idx].tiles = defaultTiles
+        clampTilesToCanvas(CGSize(width: 1200, height: 1000))
+        currentLayoutName = nil
+        savePages()
+    }
+
+    func resetAllPages() {
+        pages = ApexPageKind.allCases.map { kind in
+            ApexPage(kind: kind, name: kind.title, tiles: kind.defaultTiles)
+        }
+        if let first = pages.first { activePageID = first.id }
+        clampTilesToCanvas(CGSize(width: 1200, height: 1000))
+        currentLayoutName = nil
+        savePages()
+    }
+
+    // MARK: - Favorites
+
+    func isPinned(_ kind: ApexPanelKind) -> Bool {
+        page(for: .custom)?.tiles.contains { $0.kind == kind } ?? false
+    }
+
+    /// Pins a live duplicate of a panel to the Favorites page, or removes it.
+    func togglePin(_ kind: ApexPanelKind) {
+        guard let idx = pages.firstIndex(where: { $0.kind == .custom }) else { return }
+        if let tileIdx = pages[idx].tiles.firstIndex(where: { $0.kind == kind }) {
+            pages[idx].tiles.remove(at: tileIdx)
+        } else {
+            guard let spot = placementFor(kind, in: pages[idx].tiles) else { return }
+            pages[idx].tiles.append(ApexCanvasTile(
+                kind: kind,
+                col: spot.col, row: spot.row,
+                colSpan: spot.colSpan, rowSpan: spot.rowSpan,
+                z: (pages[idx].tiles.map(\.z).max() ?? 0) + 1
+            ))
+        }
+        savePages()
+    }
+
+    private func placementFor(_ kind: ApexPanelKind, in tiles: [ApexCanvasTile]) -> (col: Int, row: Int, colSpan: Int, rowSpan: Int)? {
+        let preferred = kind.preferredSpan
+        let colSpan = min(preferred.col, ApexCanvasGrid.cols)
+        let rowSpan = min(preferred.row, ApexCanvasGrid.rows)
+        for row in 0...(ApexCanvasGrid.rows - rowSpan) {
+            for col in 0...(ApexCanvasGrid.cols - colSpan) {
+                let candidate = (col, row, colSpan, rowSpan)
+                if !tiles.contains(where: { ApexCanvasGrid.spansIntersect($0.cellSpan, candidate) }) { return candidate }
+            }
+        }
+        return nil
+    }
+
+    // MARK: - Default layout (compatibility)
 
     func resetDefaultLayout() {
-        var z = 0
-        func tile(_ kind: ApexPanelKind, col: Int, row: Int, colSpan: Int, rowSpan: Int) -> ApexCanvasTile {
-            z += 1
-            return ApexCanvasTile(kind: kind, col: col, row: row, colSpan: colSpan, rowSpan: rowSpan, z: z)
-        }
-
-        tiles = [
-            // Top: full-width CPU graph
-            tile(.cpu, col: 0, row: 0, colSpan: 12, rowSpan: 2),
-            // Left column
-            tile(.network, col: 0, row: 2, colSpan: 6, rowSpan: 3),
-            tile(.networkLeak, col: 0, row: 5, colSpan: 6, rowSpan: 4),
-            tile(.connectivity, col: 0, row: 9, colSpan: 6, rowSpan: 5),
-            // Right column
-            tile(.memory, col: 6, row: 2, colSpan: 6, rowSpan: 5),
-            tile(.diskHealth, col: 6, row: 7, colSpan: 6, rowSpan: 3),
-            tile(.processes, col: 6, row: 10, colSpan: 6, rowSpan: 4)
-        ]
-        currentLayoutName = nil
-        clampTilesToCanvas(CGSize(width: 1200, height: 1000))
-        save()
+        resetActivePage()
     }
 
     // MARK: - Queries
@@ -145,12 +212,12 @@ final class ApexWorkspaceLayoutState {
             colSpan: spot.colSpan, rowSpan: spot.rowSpan,
             z: nextZ()
         ))
-        save()
+        savePages()
     }
 
     func close(_ kind: ApexPanelKind) {
         tiles.removeAll { $0.kind == kind }
-        save()
+        savePages()
     }
 
     func toggle(_ kind: ApexPanelKind) {
@@ -166,7 +233,7 @@ final class ApexWorkspaceLayoutState {
         let row = min(max(0, row), ApexCanvasGrid.rows - span.rowSpan)
         tiles[idx].col = col
         tiles[idx].row = row
-        save()
+        savePages()
     }
 
     func resizeTileSpan(_ id: UUID, colSpan: Int, rowSpan: Int) {
@@ -176,7 +243,7 @@ final class ApexWorkspaceLayoutState {
         let newRowSpan = max(tile.minRowSpan, min(ApexCanvasGrid.rows - tile.row, rowSpan))
         tiles[idx].colSpan = newColSpan
         tiles[idx].rowSpan = newRowSpan
-        save()
+        savePages()
     }
 
     func swapTiles(_ idA: UUID, _ idB: UUID) {
@@ -189,7 +256,7 @@ final class ApexWorkspaceLayoutState {
         tiles[idxB].col = a.col
         tiles[idxB].row = a.row
         bringTileToFront(idA)
-        save()
+        savePages()
     }
 
     func bringTileToFront(_ id: UUID) {
@@ -284,7 +351,7 @@ final class ApexWorkspaceLayoutState {
             tiles = decoded
             currentLayoutName = name
             clampTilesToCanvas(CGSize(width: 1200, height: 1000))
-            save()
+            savePages()
         } catch {
             // A saved layout may reference a panel kind that no longer exists
             // (e.g. an old layout saved before a panel was renamed or removed).
@@ -307,7 +374,7 @@ final class ApexWorkspaceLayoutState {
             tiles = validTiles
             currentLayoutName = name
             clampTilesToCanvas(CGSize(width: 1200, height: 1000))
-            save()
+            savePages()
         }
     }
 
@@ -331,15 +398,37 @@ final class ApexWorkspaceLayoutState {
 
     // MARK: - Persistence
 
-    private func save() {
-        guard let data = try? JSONEncoder().encode(tiles) else { return }
-        UserDefaults.standard.set(data, forKey: defaultsKey)
+    private func savePages() {
+        guard let data = try? JSONEncoder().encode(pages) else { return }
+        UserDefaults.standard.set(data, forKey: pagesKey)
     }
 
-    private func load() {
-        guard let data = UserDefaults.standard.data(forKey: defaultsKey),
-              let decoded = try? JSONDecoder().decode([ApexCanvasTile].self, from: data)
-        else { return }
-        tiles = decoded
+    /// Loads pages, or migrates the old single-canvas layout into Favorites.
+    private func migrateOrLoadPages() {
+        if let data = UserDefaults.standard.data(forKey: pagesKey),
+           let decoded = try? JSONDecoder().decode([ApexPage].self, from: data),
+           !decoded.isEmpty {
+            pages = decoded
+            activePageID = decoded.first { $0.kind == .system }?.id ?? decoded[0].id
+            return
+        }
+
+        var newPages = ApexPageKind.allCases.map { kind -> ApexPage in
+            var page = ApexPage(kind: kind, name: kind.title)
+            page.tiles = kind.defaultTiles
+            return page
+        }
+
+        // Preserve an existing customised canvas by moving it to Favorites.
+        if let old = UserDefaults.standard.data(forKey: defaultsKey),
+           let oldTiles = try? JSONDecoder().decode([ApexCanvasTile].self, from: old),
+           !oldTiles.isEmpty,
+           let favIdx = newPages.firstIndex(where: { $0.kind == .custom }) {
+            newPages[favIdx].tiles = oldTiles
+        }
+
+        pages = newPages
+        activePageID = newPages[0].id
+        savePages()
     }
 }

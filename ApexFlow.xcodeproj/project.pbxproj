@@ -69,6 +69,7 @@
 		AF7A24FD6072C559451A00FC /* NetworkCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC4A47C24F1E2643338678F /* NetworkCollector.swift */; };
 		B1BD26FFADC654AED4438C5A /* DiskData.swift in Sources */ = {isa = PBXBuildFile; fileRef = E22124BCE3012710EAA2F3CE /* DiskData.swift */; };
 		B753701ED649C5A9A0076CEE /* ApexPanelContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B3EDAA5A32BE674F2738435 /* ApexPanelContainer.swift */; };
+		B91997D268EE4AB82812551C /* ApexPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32853FC2F15E6E5FFBADFC08 /* ApexPage.swift */; };
 		BF4F0F82D6AD3D6BA4B097F5 /* ConnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB8823279479366FB5E0938 /* ConnView.swift */; };
 		C3508A8FCA3DC6942FB28CC0 /* NetworkData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9340E22D8A312200C735505F /* NetworkData.swift */; };
 		C3EE237F67EA2DE65880B2C7 /* AIModelData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3CDEB478054658257FF3B9 /* AIModelData.swift */; };
@@ -121,6 +122,7 @@
 		292C61E09FEB6EF4AD4C1EC4 /* CPUCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPUCollector.swift; sourceTree = "<group>"; };
 		2BAFB1702EB7E564167DC9EF /* CoreWLAN.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreWLAN.framework; path = System/Library/Frameworks/CoreWLAN.framework; sourceTree = SDKROOT; };
 		2CFB6E1434BD0D8ED2521D60 /* BackgroundItemData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundItemData.swift; sourceTree = "<group>"; };
+		32853FC2F15E6E5FFBADFC08 /* ApexPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApexPage.swift; sourceTree = "<group>"; };
 		3CD9B1629A9F2347375E29F7 /* HelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperProtocol.swift; sourceTree = "<group>"; };
 		3D9ACC66688F75E8EEBCB7F5 /* ApexPanelContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApexPanelContentView.swift; sourceTree = "<group>"; };
 		3DE215F8BDFB5676D014660C /* ThreatAssessment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreatAssessment.swift; sourceTree = "<group>"; };
@@ -280,6 +282,7 @@
 			children = (
 				AD3CDEB478054658257FF3B9 /* AIModelData.swift */,
 				5D9B4DBCEFD2C901EFBDC929 /* AIModelRegistry.swift */,
+				32853FC2F15E6E5FFBADFC08 /* ApexPage.swift */,
 				59F07B13509E0B8B39E31A5B /* ApexPanelKind.swift */,
 				E98C93258D43D7EEE5C85C94 /* ApexWorkspaceLayoutState.swift */,
 				92776342FB489550DBB4CED5 /* BackgroundItem.swift */,
@@ -537,6 +540,7 @@
 				7730275F238FC91571782815 /* AIModelView.swift in Sources */,
 				3C92C71D80BB49B91D1014C5 /* ApexApp.swift in Sources */,
 				4C0F07C938F5B74BF4C9BB6B /* ApexCanvasWorkspaceView.swift in Sources */,
+				B91997D268EE4AB82812551C /* ApexPage.swift in Sources */,
 				B753701ED649C5A9A0076CEE /* ApexPanelContainer.swift in Sources */,
 				D3776807216C943B8CEC7108 /* ApexPanelContentView.swift in Sources */,
 				46D5C72F6A2474873D76DE63 /* ApexPanelKind.swift in Sources */,

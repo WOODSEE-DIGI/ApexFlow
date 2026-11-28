@@ -172,10 +172,13 @@ final class SystemThreatMonitor {
             // No popup; highlight the relevant panel in the main window so the
             // user notices the new alert or process.
             NSLog("[ApexFlow] Warning display mode is main-window-only; highlighting panels for %d threats", threats.count)
+            let layout = ApexWorkspaceLayoutState.shared
             if threats.allSatisfy(\.isWANLeak) {
-                ApexWorkspaceLayoutState.shared.highlightPanel(.networkLeak)
+                layout.activatePage(containing: .networkLeak)
+                layout.highlightPanel(.networkLeak)
             } else {
-                ApexWorkspaceLayoutState.shared.highlightPanel(.processes)
+                layout.activatePage(containing: .processes)
+                layout.highlightPanel(.processes)
             }
             seenThreats.removeAll()
             seenWANLeaks.removeAll()
