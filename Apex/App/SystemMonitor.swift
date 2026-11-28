@@ -202,6 +202,23 @@ final class SystemMonitor {
             }
         })
 
+        // Malware monitoring — engine status, optional signature update, and
+        // scheduled scans of watched folders. Cadence follows user settings.
+        tasks.append(Task { [weak self] in
+            while !Task.isCancelled {
+                let malware = MalwareData.shared
+                await malware.refreshStatus()
+                if malware.autoUpdateSignatures && malware.engine.clamavInstalled {
+                    await malware.updateSignatures()
+                }
+                if !malware.watchedPaths.isEmpty {
+                    await malware.scan()
+                }
+                let hours = malware.scanIntervalHours
+                try? await Task.sleep(for: .seconds(TimeInterval(hours) * 3600))
+            }
+        })
+
         // MARK: - SwiftMaestro Distributed Notifications
         // Observe AI activity broadcasts from SwiftMaestro via NSDistributedNotificationCenter.
         // These notifications carry token rates, request lifecycle, and tool call events

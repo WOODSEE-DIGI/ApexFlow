@@ -13,6 +13,7 @@
 		08F3C520E92D34569859E5B5 /* DiskCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E670FAC8ED0A251A1CB77E28 /* DiskCollector.swift */; };
 		09403A5D1930DC9C229F444B /* ThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E64D97B18E4D18BB5FB0DDA /* ThemeStore.swift */; };
 		09FB2D4A7638FD2216EB0F14 /* NationalSecurityWarningManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1851C5377677044A3C546A14 /* NationalSecurityWarningManager.swift */; };
+		0C89B450AC6ABD05FA0328C3 /* MalwareData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D5FAA49DB82F1F52CF76808 /* MalwareData.swift */; };
 		0DCA83E2A95B8D83EACECAD9 /* AIModelCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D3B655ED5C9BBC21B3E35B /* AIModelCollector.swift */; };
 		115CDF0CA8C6ED420FA9FCA7 /* ThreatAssessment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE215F8BDFB5676D014660C /* ThreatAssessment.swift */; };
 		1227167994917FD9166E711C /* HelperManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8537FD002B2A17E7FDA0894F /* HelperManager.swift */; };
@@ -24,6 +25,7 @@
 		256C3D2C302D2420E6032836 /* CornerNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6388D73C21998F228A0BAA78 /* CornerNotificationManager.swift */; };
 		273915CB7B994CFA9D384E17 /* CPUView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CDC51BFA8081A6C7E9139B5 /* CPUView.swift */; };
 		275A7E97159F2F03C4FB7575 /* MIDICollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23201D5FB3BA5E35F7447616 /* MIDICollector.swift */; };
+		280C4764E49302525904C6CA /* MalwareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4EE78538D35B0F8C47DD1AD /* MalwareView.swift */; };
 		2E7A7910C86E6126EFD9C9F5 /* ApexWorkspaceLayoutState.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98C93258D43D7EEE5C85C94 /* ApexWorkspaceLayoutState.swift */; };
 		2E92C484E1E6A7AC265E7264 /* ProcessData.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEAB9BC986C2AB53B08C8513 /* ProcessData.swift */; };
 		2F71513A3FC652548B436DEA /* ProcessCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79E4A7C13B74AD8FCD7AAC46 /* ProcessCollector.swift */; };
@@ -80,6 +82,7 @@
 		CD7EFC8F7D5C731D16D1DC0E /* SharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D48E1D8348E548E199892BA /* SharedViews.swift */; };
 		D3776807216C943B8CEC7108 /* ApexPanelContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D9ACC66688F75E8EEBCB7F5 /* ApexPanelContentView.swift */; };
 		DC95884996013958BE27FD19 /* NetworkLeakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C98D19A221D4A4072E4036A /* NetworkLeakView.swift */; };
+		DD76F89B7DB59BC0B8E63C00 /* MalwareScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3F7C8BDB7787FD8419445 /* MalwareScanner.swift */; };
 		DE47C3CC9C24A6C9B209095F /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AAD20992547C0F4DA981CB9E /* IOKit.framework */; };
 		E3DCBB9F740014D9F736ED5D /* NetworkLeakInvestigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4126D557FAA2A14EC90B5C /* NetworkLeakInvestigator.swift */; };
 		E564704100A4CA9A8197D3E8 /* MemoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F741FA34705451DDB01BCC8 /* MemoryView.swift */; };
@@ -108,6 +111,7 @@
 		054C79F2DB75F358B4098143 /* InvestigationProfiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvestigationProfiles.swift; sourceTree = "<group>"; };
 		06871CD3A23ADE07E06B2169 /* APP_STORE_READY.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = APP_STORE_READY.md; sourceTree = "<group>"; };
 		0D48E1D8348E548E199892BA /* SharedViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedViews.swift; sourceTree = "<group>"; };
+		0D5FAA49DB82F1F52CF76808 /* MalwareData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MalwareData.swift; sourceTree = "<group>"; };
 		0F741FA34705451DDB01BCC8 /* MemoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryView.swift; sourceTree = "<group>"; };
 		10FB1428F9D529A589394670 /* NationalSecurityWarningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NationalSecurityWarningView.swift; sourceTree = "<group>"; };
 		1851C5377677044A3C546A14 /* NationalSecurityWarningManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NationalSecurityWarningManager.swift; sourceTree = "<group>"; };
@@ -173,6 +177,8 @@
 		AAD20992547C0F4DA981CB9E /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
 		AC2A1E4F28D50DA79C452A02 /* BackgroundItemManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundItemManager.swift; sourceTree = "<group>"; };
 		AD3CDEB478054658257FF3B9 /* AIModelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIModelData.swift; sourceTree = "<group>"; };
+		B2C3F7C8BDB7787FD8419445 /* MalwareScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MalwareScanner.swift; sourceTree = "<group>"; };
+		B4EE78538D35B0F8C47DD1AD /* MalwareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MalwareView.swift; sourceTree = "<group>"; };
 		B5315FB5A77B5DEA16B2FE48 /* AIActivityFallbackCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIActivityFallbackCollector.swift; sourceTree = "<group>"; };
 		BEAB9BC986C2AB53B08C8513 /* ProcessData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessData.swift; sourceTree = "<group>"; };
 		C0809B6E239B24B9F342CACB /* ConnData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnData.swift; sourceTree = "<group>"; };
@@ -291,6 +297,7 @@
 				7E0AE68DC4E22CC645240621 /* CPUData.swift */,
 				E22124BCE3012710EAA2F3CE /* DiskData.swift */,
 				E5C8F3AE7808050528600A0B /* DiskHealth.swift */,
+				0D5FAA49DB82F1F52CF76808 /* MalwareData.swift */,
 				F00444EADC962755E59AAA56 /* MCPToolCall.swift */,
 				5702AD032DC496F1B1789F10 /* MemoryData.swift */,
 				9340E22D8A312200C735505F /* NetworkData.swift */,
@@ -329,6 +336,7 @@
 				1CDC51BFA8081A6C7E9139B5 /* CPUView.swift */,
 				448EDB7F6CAE0135472E5153 /* DiskHealthView.swift */,
 				63A62D2A4E79EA1732DEA2AD /* EmergencyWarningView.swift */,
+				B4EE78538D35B0F8C47DD1AD /* MalwareView.swift */,
 				0F741FA34705451DDB01BCC8 /* MemoryView.swift */,
 				10FB1428F9D529A589394670 /* NationalSecurityWarningView.swift */,
 				9C98D19A221D4A4072E4036A /* NetworkLeakView.swift */,
@@ -359,6 +367,7 @@
 				6388D73C21998F228A0BAA78 /* CornerNotificationManager.swift */,
 				560DD1FEBF814EF7BC5E1BF9 /* DiskHealthService.swift */,
 				E45186D9F1CD0AE0B1468D5A /* EmergencyWarningManager.swift */,
+				B2C3F7C8BDB7787FD8419445 /* MalwareScanner.swift */,
 				1851C5377677044A3C546A14 /* NationalSecurityWarningManager.swift */,
 				9BD150ACA8E0232AEBF2F773 /* SystemThreatMonitor.swift */,
 				4E64D97B18E4D18BB5FB0DDA /* ThemeStore.swift */,
@@ -572,6 +581,9 @@
 				F6129DA32C565E33C680C850 /* InvestigationProfiles.swift in Sources */,
 				C7D0649EA3E20B8203E07E20 /* MCPToolCall.swift in Sources */,
 				275A7E97159F2F03C4FB7575 /* MIDICollector.swift in Sources */,
+				0C89B450AC6ABD05FA0328C3 /* MalwareData.swift in Sources */,
+				DD76F89B7DB59BC0B8E63C00 /* MalwareScanner.swift in Sources */,
+				280C4764E49302525904C6CA /* MalwareView.swift in Sources */,
 				65EF0DEE43D7A1B3E6333A9B /* MemoryCollector.swift in Sources */,
 				96DCB844D35B340B70AFC372 /* MemoryData.swift in Sources */,
 				E564704100A4CA9A8197D3E8 /* MemoryView.swift in Sources */,

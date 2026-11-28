@@ -35,7 +35,7 @@ enum ApexPageKind: String, Codable, CaseIterable, Identifiable, Sendable {
     var allowedPanels: [ApexPanelKind] {
         switch self {
         case .system:    return [.cpu, .memory, .network, .processes]
-        case .security:  return [.networkLeak, .backgroundItems]
+        case .security:  return [.networkLeak, .backgroundItems, .malware]
         case .hardware:  return [.connectivity, .diskHealth]
         case .ai:        return [.aiModel]
         case .custom:    return ApexPanelKind.allCases
@@ -58,7 +58,8 @@ enum ApexPageKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .security:
             return [
                 tile(.networkLeak, 0, 0, 6, 4, 1),
-                tile(.backgroundItems, 6, 0, 6, 4, 2)
+                tile(.backgroundItems, 6, 0, 6, 4, 2),
+                tile(.malware, 0, 4, 12, 3, 3)
             ]
         case .hardware:
             return [

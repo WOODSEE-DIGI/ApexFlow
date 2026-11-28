@@ -45,6 +45,17 @@ Panels live on a draggable, resizable canvas and the entire colour scheme can be
 - Existing single-canvas layouts are migrated to the Favorites page on first launch
 - **Native hidden-title-bar window** — Clean, compact macOS chrome
 
+### Malware Monitoring
+- **ClamAV integration** — Detects Homebrew ClamAV, shows version, signature age, database path
+- **On-demand scans** — Scan any watched folder, or add folders with the Add button
+- **Scheduled scans** — Hourly / 6-hourly / daily cadence on watched folders
+- **Findings & quarantine** — Signature name, file path, quarantine/restore/ignore actions
+- **macOS posture** — Gatekeeper, SIP, FileVault and XProtect status at a glance
+- **Signature updates** — Manual button or automatic refresh before scheduled scans
+- Note: macOS has no on-access ClamAV integration, so "live" means scheduled + on-demand scans, not kernel-level protection
+
+ClamAV is optional: install with `brew install clamav`. The panel works read-only without it.
+
 ### Background Items
 - **BTM inventory** — Reads the full macOS Background Task Manager database with `sfltool dumpbtm`
 - **Explains each item** — Auto-category, purpose, plist-derived schedule, raw record detail

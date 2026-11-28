@@ -26,6 +26,8 @@ struct ApexPanelContentView: View {
             NetworkLeakView(leakData: monitor.networkLeak)
         case .backgroundItems:
             BackgroundItemsView()
+        case .malware:
+            MalwareView()
         }
     }
 }

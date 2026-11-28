@@ -14,6 +14,7 @@ enum ApexPanelKind: String, CaseIterable, Identifiable, Codable, Hashable, Senda
     case diskHealth
     case networkLeak
     case backgroundItems
+    case malware
 
     var id: String { rawValue }
 
@@ -28,6 +29,7 @@ enum ApexPanelKind: String, CaseIterable, Identifiable, Codable, Hashable, Senda
         case .diskHealth: return "Storage Health"
         case .networkLeak: return "WAN Leaks"
         case .backgroundItems: return "Background Items"
+        case .malware: return "Malware"
         }
     }
 
@@ -42,6 +44,7 @@ enum ApexPanelKind: String, CaseIterable, Identifiable, Codable, Hashable, Senda
         case .diskHealth: return "externaldrive.badge.checkmark"
         case .networkLeak: return "shield.lefthalf.filled"
         case .backgroundItems: return "list.bullet.indent"
+        case .malware: return "shield.checkered"
         }
     }
 
@@ -53,6 +56,7 @@ enum ApexPanelKind: String, CaseIterable, Identifiable, Codable, Hashable, Senda
         case .diskHealth: return 400
         case .networkLeak: return 400
         case .backgroundItems: return 500
+        case .malware: return 500
         default: return 320
         }
     }
@@ -69,6 +73,7 @@ enum ApexPanelKind: String, CaseIterable, Identifiable, Codable, Hashable, Senda
         case .diskHealth: return (12, 2)
         case .networkLeak: return (6, 2)
         case .backgroundItems: return (12, 4)
+        case .malware: return (12, 3)
         }
     }
 }
