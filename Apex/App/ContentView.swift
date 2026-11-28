@@ -12,14 +12,26 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            pageStrip
-
             ApexCanvasWorkspaceView(monitor: monitor)
         }
         .background(theme.base)
         .frame(minWidth: 1050, minHeight: 750)
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
+                Picker("Page", selection: Binding(
+                    get: { layout.activePageID },
+                    set: { id in
+                        guard let page = layout.pages.first(where: { $0.id == id }) else { return }
+                        layout.selectPage(page.kind)
+                    }
+                )) {
+                    ForEach(ApexPageKind.allCases) { kind in
+                        Text(kind.title).tag(layout.page(for: kind)?.id ?? UUID())
+                    }
+                }
+                .pickerStyle(.segmented)
+                .help("Switch page")
+
                 workspaceMenu
 
                 Button {
@@ -56,35 +68,6 @@ struct ContentView: View {
             }
             .environment(theme)
         }
-    }
-
-    private var pageStrip: some View {
-        HStack(spacing: 6) {
-            ForEach(ApexPageKind.allCases) { kind in
-                Button {
-                    layout.selectPage(kind)
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: kind.icon)
-                            .font(.system(size: 10))
-                        Text(kind.title)
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(layout.activePageKind == kind ? theme.accent.opacity(0.25) : theme.surface0.opacity(0.5))
-                    .foregroundStyle(layout.activePageKind == kind ? theme.text : theme.subtext1)
-                    .cornerRadius(5)
-                }
-                .buttonStyle(.plain)
-                .help("\(kind.title) page")
-            }
-
-            Spacer()
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(theme.base)
     }
 
     private var workspaceMenu: some View {
