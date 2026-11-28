@@ -15,6 +15,7 @@ struct BackgroundItemsView: View {
         var result = data.items
         if data.thirdPartyOnly { result = result.filter { !$0.isApple } }
         if data.showEnabledOnly { result = result.filter(\.isEnabled) }
+        if let source = data.sourceFilter { result = result.filter { $0.source == source } }
         if !data.searchText.isEmpty {
             let q = data.searchText.lowercased()
             result = result.filter {
@@ -128,6 +129,15 @@ struct BackgroundItemsView: View {
                 .toggleStyle(.checkbox)
                 .font(.system(size: 10, design: .monospaced))
 
+            Picker("Source", selection: $data.sourceFilter) {
+                Text("All").tag(nil as BackgroundItemSource?)
+                ForEach(BackgroundItemSource.allCases, id: \.self) { source in
+                    Text(source.rawValue).tag(source as BackgroundItemSource?)
+                }
+            }
+            .pickerStyle(.menu)
+            .frame(width: 110)
+
             Spacer()
 
             if data.isScanning {
@@ -166,6 +176,7 @@ struct BackgroundItemsView: View {
             Text("ITEM").frame(width: 220, alignment: .leading)
             Text("TYPE").frame(width: 120, alignment: .leading)
             Text("CATEGORY").frame(width: 100, alignment: .leading)
+            Text("SOURCE").frame(width: 90, alignment: .leading)
             Text("DOMAIN").frame(width: 60, alignment: .leading)
             Text("STATE").frame(width: 60, alignment: .leading)
             Text("KEEP").frame(width: 40, alignment: .center)
@@ -204,6 +215,11 @@ struct BackgroundItemsView: View {
                 .font(.system(size: 9, design: .monospaced))
                 .foregroundStyle(theme.panelAccent(for: .processes))
                 .frame(width: 100, alignment: .leading)
+
+            Text(item.source.rawValue)
+                .font(.system(size: 9, design: .monospaced))
+                .foregroundStyle(theme.panelAccent(for: .networkLeak))
+                .frame(width: 90, alignment: .leading)
 
             Text(item.launchDomain)
                 .font(.system(size: 9, design: .monospaced))

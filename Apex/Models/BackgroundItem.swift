@@ -1,5 +1,16 @@
 import Foundation
 
+// MARK: - Background Item Source
+
+enum BackgroundItemSource: String, Codable, Sendable, CaseIterable, Identifiable {
+    case btm = "BTM"
+    case launchdFile = "Launchd File"
+    case cron = "Cron"
+    case loginHook = "Login Hook"
+
+    var id: String { rawValue }
+}
+
 // MARK: - Background Item Decision
 
 enum BackgroundItemDecision: String, Codable, Sendable {
@@ -27,10 +38,52 @@ struct BackgroundItem: Identifiable, Codable, Hashable, Sendable {
     let parentIdentifier: String?
     let embeddedItemIdentifiers: [String]
     let rawBlock: String
+    /// Where this item was discovered. Default keeps BTM records simple.
+    let source: BackgroundItemSource
     /// Plist-derived schedule / purpose, filled by the collector.
     var plistSummary: String?
 
     var id: String { uuid.isEmpty ? identifier : uuid }
+
+    init(
+        uuid: String,
+        name: String,
+        developerName: String?,
+        teamIdentifier: String?,
+        type: String,
+        flags: [String],
+        disposition: [String],
+        identifier: String,
+        url: String?,
+        executablePath: String?,
+        generation: Int,
+        lastUse: String?,
+        bundleIDs: [String],
+        parentIdentifier: String?,
+        embeddedItemIdentifiers: [String],
+        rawBlock: String,
+        source: BackgroundItemSource = .btm,
+        plistSummary: String? = nil
+    ) {
+        self.uuid = uuid
+        self.name = name
+        self.developerName = developerName
+        self.teamIdentifier = teamIdentifier
+        self.type = type
+        self.flags = flags
+        self.disposition = disposition
+        self.identifier = identifier
+        self.url = url
+        self.executablePath = executablePath
+        self.generation = generation
+        self.lastUse = lastUse
+        self.bundleIDs = bundleIDs
+        self.parentIdentifier = parentIdentifier
+        self.embeddedItemIdentifiers = embeddedItemIdentifiers
+        self.rawBlock = rawBlock
+        self.source = source
+        self.plistSummary = plistSummary
+    }
 
     // MARK: - Derived state
 
@@ -125,7 +178,14 @@ struct BackgroundItem: Identifiable, Codable, Hashable, Sendable {
     var disableCommands: [String] {
         guard isEnabled else { return [] }
         guard isLaunchJob else {
-            return ["# Not a launchd job — manage in System Settings → General → Login Items: \(name)"]
+            switch source {
+            case .cron:
+                return ["# Cron job — remove with: crontab -e (user) or edit \(url ?? "/etc/crontab") (system)"]
+            case .loginHook:
+                return ["# Login hook — remove with: sudo defaults delete com.apple.loginwindow \(identifier)"]
+            default:
+                return ["# Not a launchd job — manage in System Settings → General → Login Items: \(name)"]
+            }
         }
         let label = launchLabel
         switch launchDomain {

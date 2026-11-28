@@ -10,7 +10,16 @@ actor BackgroundItemsCollector {
 
     func collect() async -> BackgroundItemSnapshot {
         let dump = await runDump()
-        let items = parse(dump).map { enrich($0) }
+        var items = parse(dump).map { enrich($0) }
+
+        // Bring in on-disk launchd plists and cron jobs that BTM does not
+        // report. Skip plists already represented by a BTM record.
+        let knownLabels = Set(items.map(\.launchLabel))
+        let filesystem = await collectLaunchdFiles().filter { !knownLabels.contains($0.launchLabel) }
+        items.append(contentsOf: filesystem)
+        items.append(contentsOf: await collectCronJobs())
+        items.append(contentsOf: await collectLoginHooks())
+
         return BackgroundItemSnapshot(items: items, rawDump: dump, scannedAt: Date())
     }
 
@@ -170,6 +179,154 @@ actor BackgroundItemsCollector {
         guard let value else { return nil }
         let v = clean(value)
         return v.isEmpty ? nil : v
+    }
+
+    // MARK: - On-disk launchd plists
+
+    private func collectLaunchdFiles() async -> [BackgroundItem] {
+        let fm = FileManager.default
+        let home = fm.homeDirectoryForCurrentUser.path
+        let directories = [
+            ("/Library/LaunchDaemons", "system"),
+            ("/Library/LaunchAgents", "user"),
+            ("\(home)/Library/LaunchAgents", "user"),
+            ("/System/Library/LaunchDaemons", "system"),
+            ("/System/Library/LaunchAgents", "system")
+        ]
+
+        var results: [BackgroundItem] = []
+        for (dir, scope) in directories {
+            guard let names = try? fm.contentsOfDirectory(atPath: dir) else { continue }
+            for name in names where name.hasSuffix(".plist") {
+                let path = "\(dir)/\(name)"
+                guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
+                      let plist = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
+                else { continue }
+
+                let label = plist["Label"] as? String ?? name.replacingOccurrences(of: ".plist", with: "")
+                let disabled = (plist["Disabled"] as? Bool ?? false)
+                let program = (plist["Program"] as? String)
+                    ?? (plist["ProgramArguments"] as? [String])?.first
+                    ?? ""
+
+                var schedule: [String] = []
+                if let interval = plist["StartInterval"] as? Int {
+                    schedule.append(interval >= 3600 ? "Every \(interval / 3600)h" : "Every \(interval)s")
+                }
+                if plist["StartCalendarInterval"] != nil { schedule.append("Calendar schedule") }
+                if plist["RunAtLoad"] as? Bool == true { schedule.append("Runs at load") }
+                if plist["KeepAlive"] as? Bool == true { schedule.append("KeepAlive") }
+
+                let raw = "Label: \(label)\nProgram: \(program)\nPath: \(path)\nSchedule: \(schedule.joined(separator: ", "))"
+                let item = BackgroundItem(
+                    uuid: "plist-\(path)",
+                    name: label,
+                    developerName: scope == "system" ? "Apple" : nil,
+                    teamIdentifier: nil,
+                    type: scope == "system" ? "system launchd plist" : "launchd plist",
+                    flags: scope == "system" ? ["curated"] : [],
+                    disposition: disabled ? ["disabled", "allowed"] : ["enabled", "allowed"],
+                    identifier: label,
+                    url: path,
+                    executablePath: program.isEmpty ? nil : program,
+                    generation: 0,
+                    lastUse: nil,
+                    bundleIDs: [],
+                    parentIdentifier: nil,
+                    embeddedItemIdentifiers: [],
+                    rawBlock: raw,
+                    source: .launchdFile,
+                    plistSummary: schedule.isEmpty ? nil : schedule.joined(separator: ". ")
+                )
+                results.append(item)
+            }
+        }
+        return results
+    }
+
+    // MARK: - Cron jobs
+
+    private func collectCronJobs() async -> [BackgroundItem] {
+        let output = await run(executable: "/usr/bin/crontab", arguments: ["-l"])
+        guard !output.isEmpty else { return [] }
+
+        var results: [BackgroundItem] = []
+        for line in output.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty, !trimmed.hasPrefix("#"), !trimmed.contains("=") else { continue }
+            let parts = trimmed.components(separatedBy: .whitespaces)
+            guard parts.count >= 6 else { continue }
+            let schedule = parts.prefix(5).joined(separator: " ")
+            let command = parts.dropFirst(5).joined(separator: " ")
+            let name = command.components(separatedBy: " ").first ?? "cron job"
+            results.append(BackgroundItem(
+                uuid: "cron-\(trimmed.hashValue)",
+                name: name,
+                developerName: "User crontab",
+                teamIdentifier: nil,
+                type: "cron job",
+                flags: [],
+                disposition: ["enabled"],
+                identifier: "cron: \(schedule)",
+                url: "crontab -l",
+                executablePath: nil,
+                generation: 0,
+                lastUse: nil,
+                bundleIDs: [],
+                parentIdentifier: nil,
+                embeddedItemIdentifiers: [],
+                rawBlock: trimmed,
+                source: .cron,
+                plistSummary: "Schedule: \(schedule)"
+            ))
+        }
+        return results
+    }
+
+    // MARK: - Login hooks
+
+    private func collectLoginHooks() async -> [BackgroundItem] {
+        var results: [BackgroundItem] = []
+        for key in ["LoginHook", "LogoutHook"] {
+            let output = await run(executable: "/usr/bin/defaults", arguments: ["read", "com.apple.loginwindow", key])
+            let value = output.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty, !value.contains("does not exist") else { continue }
+            results.append(BackgroundItem(
+                uuid: "hook-\(key)",
+                name: key,
+                developerName: "System loginwindow",
+                teamIdentifier: nil,
+                type: "login hook",
+                flags: ["legacy"],
+                disposition: ["enabled"],
+                identifier: key,
+                url: value,
+                executablePath: value,
+                generation: 0,
+                lastUse: nil,
+                bundleIDs: [],
+                parentIdentifier: nil,
+                embeddedItemIdentifiers: [],
+                rawBlock: "\(key): \(value)",
+                source: .loginHook,
+                plistSummary: "Runs on \(key == "LoginHook" ? "login" : "logout")."
+            ))
+        }
+        return results
+    }
+
+    private func run(executable: String, arguments: [String]) async -> String {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: executable)
+        task.arguments = arguments
+        let pipe = Pipe()
+        task.standardOutput = pipe
+        task.standardError = FileHandle.nullDevice
+        do { try task.run() } catch { return "" }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        task.waitUntilExit()
+        guard task.terminationStatus == 0 else { return "" }
+        return String(data: data, encoding: .utf8) ?? ""
     }
 
     // MARK: - Plist enrichment

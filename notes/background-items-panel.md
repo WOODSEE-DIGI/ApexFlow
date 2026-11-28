@@ -31,7 +31,8 @@ Note: **Last Use was reset by the reboot**; file-access date was used as a proxy
 
 ## Panel spec (implemented)
 
-- Inventory table: item, developer, type, category, domain, enabled state, Keep and Remove checkboxes.
+- Sources brought together: BTM records (`sfltool dumpbtm`), on-disk launchd plists (user + system, registered ones deduped by label), user crontab jobs, and login/logout hooks. A Source column and filter separate them.
+- Inventory table: item, developer, type, category, source, domain, enabled state, Keep and Remove checkboxes.
 - Third-party-only filter, enabled-only filter, text search.
 - Detail pane: auto-generated purpose, plist-derived schedule, raw BTM record, health warnings.
 - Health warnings: duplicates, stale executables, KeepAlive/legacy respawns, curated Apple items, already-disallowed items.

@@ -22,6 +22,7 @@ final class BackgroundItemData {
     var thirdPartyOnly = true
     var searchText = ""
     var showEnabledOnly = false
+    var sourceFilter: BackgroundItemSource? = nil
     private(set) var decisions: [String: BackgroundItemDecision] = [:]
 
     /// Number of newly-detected items since the last acknowledged scan.
