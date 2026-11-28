@@ -42,6 +42,14 @@ Panels live on a draggable, resizable canvas and the entire colour scheme can be
 - **Panel picker** — Show or hide any panel from the toolbar
 - **Native hidden-title-bar window** — Clean, compact macOS chrome
 
+### Background Items
+- **BTM inventory** — Reads the full macOS Background Task Manager database with `sfltool dumpbtm`
+- **Explains each item** — Auto-category, purpose, plist-derived schedule, raw record detail
+- **Health warnings** — Duplicates, stale executables, KeepAlive/legacy respawns, curated Apple items
+- **Safe management** — Third-party filter, Keep/Remove decisions, dry-run review, timestamped backups, one-click undo
+- **Companion data** — Writes `background-items-status.json` for a menu-bar companion app
+- See `notes/background-items-panel.md` for the workflow and safety notes
+
 ### Themes & Appearance
 - **20 built-in presets** — Matrix Dark/Light, Cyberpunk Neon Dark/Light, Hello Kitty Pinks Dark/Light, Rainbows and Unicorns Dark/Light, Clean and Minimal Dark/Light, Professional Dark/Light, btop Tokyo Night, Nord Dark/Light, Solarized Dark/Light, One Dark, Monokai
 - **Custom colours** — Override accent, background, surface, text, and secondary text

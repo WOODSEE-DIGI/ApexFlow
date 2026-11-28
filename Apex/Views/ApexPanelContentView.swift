@@ -24,6 +24,8 @@ struct ApexPanelContentView: View {
             DiskHealthView(disk: monitor.disk)
         case .networkLeak:
             NetworkLeakView(leakData: monitor.networkLeak)
+        case .backgroundItems:
+            BackgroundItemsView()
         }
     }
 }

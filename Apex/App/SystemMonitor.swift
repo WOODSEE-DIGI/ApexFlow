@@ -193,6 +193,15 @@ final class SystemMonitor {
         // enrich warnings with investigation findings and handle user actions.
         SystemThreatMonitor.shared.networkLeakData = networkLeak
 
+        // Background item inventory — refresh periodically for the menu-bar
+        // companion's counts / new-item alerts (15 min, low priority).
+        tasks.append(Task { [weak self] in
+            while !Task.isCancelled {
+                await BackgroundItemData.shared.scan()
+                try? await Task.sleep(for: .seconds(900))
+            }
+        })
+
         // MARK: - SwiftMaestro Distributed Notifications
         // Observe AI activity broadcasts from SwiftMaestro via NSDistributedNotificationCenter.
         // These notifications carry token rates, request lifecycle, and tool call events

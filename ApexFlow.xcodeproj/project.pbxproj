@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		01CB41CD292EC0417E2EFC68 /* IOBluetooth.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F3DC415CD2D202EBC690D875 /* IOBluetooth.framework */; };
 		029692205975A3A9C941FA15 /* DiskHealthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 560DD1FEBF814EF7BC5E1BF9 /* DiskHealthService.swift */; };
+		084B884EAE2A47E4479DDD3F /* BackgroundItemsCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A99ED3CC0DA7219B6BACFA82 /* BackgroundItemsCollector.swift */; };
 		08F3C520E92D34569859E5B5 /* DiskCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E670FAC8ED0A251A1CB77E28 /* DiskCollector.swift */; };
 		09403A5D1930DC9C229F444B /* ThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E64D97B18E4D18BB5FB0DDA /* ThemeStore.swift */; };
 		09FB2D4A7638FD2216EB0F14 /* NationalSecurityWarningManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1851C5377677044A3C546A14 /* NationalSecurityWarningManager.swift */; };
@@ -36,6 +37,7 @@
 		421A42C50072362B0D41B579 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC033E8540F88B0A1AC42561 /* Theme.swift */; };
 		43955068F8F820CFB8466247 /* CoreWLAN.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2BAFB1702EB7E564167DC9EF /* CoreWLAN.framework */; };
 		46D5C72F6A2474873D76DE63 /* ApexPanelKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F07B13509E0B8B39E31A5B /* ApexPanelKind.swift */; };
+		49528FF9B4CF659FCE1CFA72 /* BackgroundItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92776342FB489550DBB4CED5 /* BackgroundItem.swift */; };
 		4A16968A98D14F8868211C5C /* AIModelRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9B4DBCEFD2C901EFBDC929 /* AIModelRegistry.swift */; };
 		4C0F07C938F5B74BF4C9BB6B /* ApexCanvasWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949A1DE7B6D006C0ED111834 /* ApexCanvasWorkspaceView.swift */; };
 		547BEB203F2BED198AB518D8 /* SANDBOX_FIXES.md in Resources */ = {isa = PBXBuildFile; fileRef = 5C345A3D17CA73A02CED6F82 /* SANDBOX_FIXES.md */; };
@@ -59,6 +61,7 @@
 		92E9BBB5A4367133080E7128 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 267AA4626B899F051EBA42EB /* SettingsView.swift */; };
 		96DCB844D35B340B70AFC372 /* MemoryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5702AD032DC496F1B1789F10 /* MemoryData.swift */; };
 		987930B41D070B693BE366E6 /* HelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CD9B1629A9F2347375E29F7 /* HelperProtocol.swift */; };
+		98F6815E2539BED07C4FE089 /* BackgroundItemData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CFB6E1434BD0D8ED2521D60 /* BackgroundItemData.swift */; };
 		A0734FD6E63549CAFE76A378 /* test-thunderbolt.sh in Resources */ = {isa = PBXBuildFile; fileRef = 4B7A8C7EB1CF4D0A30796A2C /* test-thunderbolt.sh */; };
 		A3D4BEFC5213A1D2BCEFC877 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28730CC0CD85C0CB18C148A2 /* NetworkView.swift */; };
 		A58F1326E1F2C3B2CADF160F /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = F3947596B3521A5549D9B9C1 /* Sparkle */; };
@@ -79,8 +82,10 @@
 		DE47C3CC9C24A6C9B209095F /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AAD20992547C0F4DA981CB9E /* IOKit.framework */; };
 		E3DCBB9F740014D9F736ED5D /* NetworkLeakInvestigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4126D557FAA2A14EC90B5C /* NetworkLeakInvestigator.swift */; };
 		E564704100A4CA9A8197D3E8 /* MemoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F741FA34705451DDB01BCC8 /* MemoryView.swift */; };
+		E6FC8F9850EC4446EDA54733 /* BackgroundItemsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C5C104B9E965A33EEA7889E /* BackgroundItemsView.swift */; };
 		F08D95CE283C9EC76EBEB654 /* ProcessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4D5E3623F4524F97BABBB59 /* ProcessView.swift */; };
 		F1AFD2F26946AA66D9FD9736 /* SystemMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A74D0699EA2CEA8308C9E4 /* SystemMonitor.swift */; };
+		F482A403B3BC23AE24743E3D /* BackgroundItemManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2A1E4F28D50DA79C452A02 /* BackgroundItemManager.swift */; };
 		F6129DA32C565E33C680C850 /* InvestigationProfiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054C79F2DB75F358B4098143 /* InvestigationProfiles.swift */; };
 		F6FE708023FE59E822844779 /* AIActivityFallbackCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5315FB5A77B5DEA16B2FE48 /* AIActivityFallbackCollector.swift */; };
 		FAA8C023B55B629DBA0E4F43 /* CPUData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0AE68DC4E22CC645240621 /* CPUData.swift */; };
@@ -115,6 +120,7 @@
 		28730CC0CD85C0CB18C148A2 /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkView.swift; sourceTree = "<group>"; };
 		292C61E09FEB6EF4AD4C1EC4 /* CPUCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPUCollector.swift; sourceTree = "<group>"; };
 		2BAFB1702EB7E564167DC9EF /* CoreWLAN.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreWLAN.framework; path = System/Library/Frameworks/CoreWLAN.framework; sourceTree = SDKROOT; };
+		2CFB6E1434BD0D8ED2521D60 /* BackgroundItemData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundItemData.swift; sourceTree = "<group>"; };
 		3CD9B1629A9F2347375E29F7 /* HelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperProtocol.swift; sourceTree = "<group>"; };
 		3D9ACC66688F75E8EEBCB7F5 /* ApexPanelContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApexPanelContentView.swift; sourceTree = "<group>"; };
 		3DE215F8BDFB5676D014660C /* ThreatAssessment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreatAssessment.swift; sourceTree = "<group>"; };
@@ -145,6 +151,7 @@
 		8537FD002B2A17E7FDA0894F /* HelperManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperManager.swift; sourceTree = "<group>"; };
 		880795B487D99B8322670F1C /* Apex.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Apex.entitlements; sourceTree = "<group>"; };
 		883D801C6AFE8CA4B7CE1E02 /* Network.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
+		92776342FB489550DBB4CED5 /* BackgroundItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundItem.swift; sourceTree = "<group>"; };
 		9340E22D8A312200C735505F /* NetworkData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkData.swift; sourceTree = "<group>"; };
 		949A1DE7B6D006C0ED111834 /* ApexCanvasWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApexCanvasWorkspaceView.swift; sourceTree = "<group>"; };
 		97FB254EC2EB524CB22AD66B /* OSCCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSCCollector.swift; sourceTree = "<group>"; };
@@ -152,6 +159,7 @@
 		9A52005BE92E34654129D805 /* ApexHelper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ApexHelper.entitlements; sourceTree = "<group>"; };
 		9B597857C4D86B4287CEE4BF /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		9BD150ACA8E0232AEBF2F773 /* SystemThreatMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemThreatMonitor.swift; sourceTree = "<group>"; };
+		9C5C104B9E965A33EEA7889E /* BackgroundItemsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundItemsView.swift; sourceTree = "<group>"; };
 		9C98D19A221D4A4072E4036A /* NetworkLeakView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkLeakView.swift; sourceTree = "<group>"; };
 		9D4126D557FAA2A14EC90B5C /* NetworkLeakInvestigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkLeakInvestigator.swift; sourceTree = "<group>"; };
 		A1A833296B7FB6FF34395FEF /* exportOptions.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = exportOptions.plist; sourceTree = "<group>"; };
@@ -159,7 +167,9 @@
 		A3F645DC409564C9DC2F68AF /* MemoryCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryCollector.swift; sourceTree = "<group>"; };
 		A4D5E3623F4524F97BABBB59 /* ProcessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessView.swift; sourceTree = "<group>"; };
 		A6F6A0A62DCBFC3E0D4B1AE5 /* RESUME_HERE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = RESUME_HERE.md; sourceTree = "<group>"; };
+		A99ED3CC0DA7219B6BACFA82 /* BackgroundItemsCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundItemsCollector.swift; sourceTree = "<group>"; };
 		AAD20992547C0F4DA981CB9E /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
+		AC2A1E4F28D50DA79C452A02 /* BackgroundItemManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundItemManager.swift; sourceTree = "<group>"; };
 		AD3CDEB478054658257FF3B9 /* AIModelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIModelData.swift; sourceTree = "<group>"; };
 		B5315FB5A77B5DEA16B2FE48 /* AIActivityFallbackCollector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIActivityFallbackCollector.swift; sourceTree = "<group>"; };
 		BEAB9BC986C2AB53B08C8513 /* ProcessData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessData.swift; sourceTree = "<group>"; };
@@ -272,6 +282,8 @@
 				5D9B4DBCEFD2C901EFBDC929 /* AIModelRegistry.swift */,
 				59F07B13509E0B8B39E31A5B /* ApexPanelKind.swift */,
 				E98C93258D43D7EEE5C85C94 /* ApexWorkspaceLayoutState.swift */,
+				92776342FB489550DBB4CED5 /* BackgroundItem.swift */,
+				2CFB6E1434BD0D8ED2521D60 /* BackgroundItemData.swift */,
 				C0809B6E239B24B9F342CACB /* ConnData.swift */,
 				7E0AE68DC4E22CC645240621 /* CPUData.swift */,
 				E22124BCE3012710EAA2F3CE /* DiskData.swift */,
@@ -309,6 +321,7 @@
 				949A1DE7B6D006C0ED111834 /* ApexCanvasWorkspaceView.swift */,
 				5B3EDAA5A32BE674F2738435 /* ApexPanelContainer.swift */,
 				3D9ACC66688F75E8EEBCB7F5 /* ApexPanelContentView.swift */,
+				9C5C104B9E965A33EEA7889E /* BackgroundItemsView.swift */,
 				5FB8823279479366FB5E0938 /* ConnView.swift */,
 				1CDC51BFA8081A6C7E9139B5 /* CPUView.swift */,
 				448EDB7F6CAE0135472E5153 /* DiskHealthView.swift */,
@@ -338,6 +351,8 @@
 			isa = PBXGroup;
 			children = (
 				19679B0A7C856AE9FE12A3A5 /* AppHealthWatchdog.swift */,
+				AC2A1E4F28D50DA79C452A02 /* BackgroundItemManager.swift */,
+				A99ED3CC0DA7219B6BACFA82 /* BackgroundItemsCollector.swift */,
 				6388D73C21998F228A0BAA78 /* CornerNotificationManager.swift */,
 				560DD1FEBF814EF7BC5E1BF9 /* DiskHealthService.swift */,
 				E45186D9F1CD0AE0B1468D5A /* EmergencyWarningManager.swift */,
@@ -528,6 +543,11 @@
 				61113A0CF8AB7DC310FFFC5D /* ApexThemeSwatches.swift in Sources */,
 				2E7A7910C86E6126EFD9C9F5 /* ApexWorkspaceLayoutState.swift in Sources */,
 				A64ABD0AB5CDE906B462B711 /* AppHealthWatchdog.swift in Sources */,
+				49528FF9B4CF659FCE1CFA72 /* BackgroundItem.swift in Sources */,
+				98F6815E2539BED07C4FE089 /* BackgroundItemData.swift in Sources */,
+				F482A403B3BC23AE24743E3D /* BackgroundItemManager.swift in Sources */,
+				084B884EAE2A47E4479DDD3F /* BackgroundItemsCollector.swift in Sources */,
+				E6FC8F9850EC4446EDA54733 /* BackgroundItemsView.swift in Sources */,
 				75515351378A3B5D859403D4 /* CPUCollector.swift in Sources */,
 				FAA8C023B55B629DBA0E4F43 /* CPUData.swift in Sources */,
 				273915CB7B994CFA9D384E17 /* CPUView.swift in Sources */,
