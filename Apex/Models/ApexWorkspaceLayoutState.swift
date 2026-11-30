@@ -84,7 +84,9 @@ final class ApexWorkspaceLayoutState {
 
     private let defaultsKey = "apex.workspace.layout.v2"
     private let pagesKey = "apex.workspace.pages.v1"
-    private let savedLayoutsKey = "apex.workspace.savedLayouts.v1"
+    private let legacySavedLayoutsKey = "apex.workspace.savedLayouts.v1"
+    private let savedLayoutsKey = "apex.workspace.savedLayouts.v2"
+    private let pageScopeMigrationKey = "apex.workspace.pageScopeMigration.v1"
     private var highlightTimer: Timer?
 
     /// Tiles of the currently active page. All existing tile operations work
@@ -102,8 +104,48 @@ final class ApexWorkspaceLayoutState {
     var activePageKind: ApexPageKind { activePage?.kind ?? .system }
 
     init() {
+        applyPageScopeMigrationIfNeeded()
         loadSavedLayoutNames()
         migrateOrLoadPages()
+    }
+
+    /// One-time migration: reset every page to defaults, keep only the three
+    /// WDS layouts, bind them to Favorites, and drop all legacy saved layouts.
+    /// This makes saved layouts page-scoped so one page cannot overwrite another.
+    private func applyPageScopeMigrationIfNeeded() {
+        guard !UserDefaults.standard.bool(forKey: pageScopeMigrationKey) else { return }
+
+        // Saved layouts → only WDS1/2/3, all bound to the Favorites page.
+        let keep = ["WDS1", "WDS2", "WDS3"]
+        if let legacy = UserDefaults.standard.object(forKey: legacySavedLayoutsKey) as? [String: Data] {
+            var migrated: [String: Data] = [:]
+            for name in keep {
+                guard let data = legacy[name] else { continue }
+                let tiles = Self.decodeTilesTolerantly(data)
+                guard !tiles.isEmpty else { continue }
+                let saved = SavedLayout(name: name, pageKind: .custom, tiles: tiles)
+                if let encoded = try? JSONEncoder().encode(saved) { migrated[name] = encoded }
+            }
+            UserDefaults.standard.set(migrated, forKey: savedLayoutsKey)
+        }
+        UserDefaults.standard.removeObject(forKey: legacySavedLayoutsKey)
+
+        // Pages → clean defaults. Clear the legacy single-canvas key too so it
+        // cannot be re-imported into Favorites on the next launch.
+        UserDefaults.standard.removeObject(forKey: pagesKey)
+        UserDefaults.standard.removeObject(forKey: defaultsKey)
+        UserDefaults.standard.set(true, forKey: pageScopeMigrationKey)
+    }
+
+    private static func decodeTilesTolerantly(_ data: Data) -> [ApexCanvasTile] {
+        if let decoded = try? JSONDecoder().decode([ApexCanvasTile].self, from: data) { return decoded }
+        guard let jsonArray = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+        return jsonArray.compactMap { dict in
+            guard let tileData = try? JSONSerialization.data(withJSONObject: dict),
+                  let tile = try? JSONDecoder().decode(ApexCanvasTile.self, from: tileData)
+            else { return nil }
+            return tile
+        }
     }
 
     // MARK: - Pages
@@ -329,12 +371,20 @@ final class ApexWorkspaceLayoutState {
         return nil
     }
 
-    // MARK: - Saved layouts
+    // MARK: - Saved layouts (page-scoped)
+
+    /// Saved layouts are bound to the active page. Loading one restores only
+    /// that page, so a layout can never overwrite a different page.
+    func savedLayout(named name: String) -> SavedLayout? {
+        guard let data = savedLayoutsDictionary()[name] else { return nil }
+        return try? JSONDecoder().decode(SavedLayout.self, from: data)
+    }
 
     func saveCurrentLayout(as name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        guard let data = try? JSONEncoder().encode(tiles) else { return }
+        let saved = SavedLayout(name: trimmed, pageKind: activePageKind, tiles: tiles)
+        guard let data = try? JSONEncoder().encode(saved) else { return }
         var layouts = savedLayoutsDictionary()
         layouts[trimmed] = data
         UserDefaults.standard.set(layouts, forKey: savedLayoutsKey)
@@ -343,39 +393,15 @@ final class ApexWorkspaceLayoutState {
     }
 
     func loadLayout(named name: String) {
-        let layouts = savedLayoutsDictionary()
-        guard let data = layouts[name] else { return }
+        guard let saved = savedLayout(named: name) else { return }
+        guard let pageIdx = pages.firstIndex(where: { $0.kind == saved.pageKind }) else { return }
 
-        do {
-            let decoded = try JSONDecoder().decode([ApexCanvasTile].self, from: data)
-            tiles = decoded
-            currentLayoutName = name
-            clampTilesToCanvas(CGSize(width: 1200, height: 1000))
-            savePages()
-        } catch {
-            // A saved layout may reference a panel kind that no longer exists
-            // (e.g. an old layout saved before a panel was renamed or removed).
-            // Fall back to decoding tile-by-tile and drop any invalid tiles
-            // rather than leaving the workspace stuck on the previous layout.
-            NSLog("[ApexFlow] Failed to decode layout '\(name)': \(error)")
-            guard let jsonArray = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
-            var validTiles: [ApexCanvasTile] = []
-            for dict in jsonArray {
-                guard let tileData = try? JSONSerialization.data(withJSONObject: dict),
-                      let tile = try? JSONDecoder().decode(ApexCanvasTile.self, from: tileData)
-                else { continue }
-                validTiles.append(tile)
-            }
-            guard !validTiles.isEmpty else {
-                NSLog("[ApexFlow] Layout '\(name)' contained no valid tiles; deleting corrupted entry")
-                deleteLayout(named: name)
-                return
-            }
-            tiles = validTiles
-            currentLayoutName = name
-            clampTilesToCanvas(CGSize(width: 1200, height: 1000))
-            savePages()
-        }
+        // Apply only to the page this layout was saved for.
+        pages[pageIdx].tiles = saved.tiles
+        activePageID = pages[pageIdx].id
+        currentLayoutName = name
+        clampTilesToCanvas(CGSize(width: 1200, height: 1000))
+        savePages()
     }
 
     func deleteLayout(named name: String) {

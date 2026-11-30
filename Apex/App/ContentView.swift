@@ -101,18 +101,23 @@ struct ContentView: View {
                 }
             }
 
-            Section("Layouts") {
+            Section("Layouts (saved per page)") {
                 if !layout.savedLayoutNames.isEmpty {
                     ForEach(layout.savedLayoutNames, id: \.self) { name in
                         Button {
                             layout.loadLayout(named: name)
                         } label: {
-                            Text(name)
+                            Label {
+                                Text(name)
+                            } icon: {
+                                Image(systemName: layout.savedLayout(named: name)?.pageKind.icon ?? "square.grid.2x2")
+                            }
                             if layout.currentLayoutName == name {
                                 Spacer()
                                 Image(systemName: "checkmark")
                             }
                         }
+                        .help("Restores only the \(layout.savedLayout(named: name)?.pageKind.title ?? "saved") page")
                     }
 
                     Divider()
@@ -122,7 +127,7 @@ struct ContentView: View {
                     newLayoutName = ""
                     showingSaveLayout = true
                 } label: {
-                    Label("Save Current Layout...", systemImage: "square.and.arrow.down")
+                    Label("Save \(layout.activePageKind.title) Page Layout...", systemImage: "square.and.arrow.down")
                 }
 
                 Button {

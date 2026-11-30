@@ -82,3 +82,12 @@ struct ApexPage: Identifiable, Codable, Hashable, Sendable {
     var name: String
     var tiles: [ApexCanvasTile] = []
 }
+
+// MARK: - Saved Layout
+/// A saved arrangement bound to one page. Loading it restores only that page;
+/// it can never overwrite a different page.
+struct SavedLayout: Codable, Hashable, Sendable {
+    var name: String
+    var pageKind: ApexPageKind
+    var tiles: [ApexCanvasTile]
+}
