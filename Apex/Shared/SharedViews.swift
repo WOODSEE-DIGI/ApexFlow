@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 
 // MARK: - Horizontal meter bar
 struct MeterView: View {
@@ -21,42 +20,104 @@ struct MeterView: View {
     }
 }
 
-// MARK: - Mini sparkline chart
+// MARK: - Lightweight sparkline
+/// Draws a filled area + line series directly with `Canvas` instead of Swift
+/// Charts. Swift Charts rebuilds the entire chart (and every data point gets a
+/// fresh UUID each sample) on every 200 ms collector tick, which pinned a core
+/// at ~120 % CPU. A 120-point path is trivial by comparison.
 struct SparklineView: View {
     let data: [DataPoint]
     let color: Color
     var domain: ClosedRange<Double>? = nil
     var height: CGFloat = 30
 
-    private var yDomain: ClosedRange<Double> {
-        if let d = domain { return d }
-        let maxVal = data.map(\.value).max() ?? 1
-        return 0...max(maxVal, 1)
-    }
+    /// Optional second line series (e.g. disk write over read, or upload).
+    var secondary: [DataPoint] = []
+    var secondaryColor: Color = .clear
+    /// Mirror the secondary series below the zero line (network style).
+    var mirrorSecondary = false
+    /// Fill areas toward the domain's zero line instead of the bottom edge.
+    /// Use for symmetric domains like `-peak...peak` (network up/down).
+    var fillToBaseline = false
 
     var body: some View {
-        Chart(data) { point in
-            AreaMark(
-                x: .value("Time", point.time),
-                y: .value("Value", point.value)
-            )
-            .foregroundStyle(
-                .linearGradient(
-                    colors: [color.opacity(0.8), color.opacity(0.1)],
-                    startPoint: .top, endPoint: .bottom
+        Canvas { context, size in
+            guard size.width > 1, size.height > 1 else { return }
+            let bounds = resolvedDomain
+            let span = max(bounds.upperBound - bounds.lowerBound, 0.0001)
+
+            func baselineY() -> CGFloat {
+                if fillToBaseline {
+                    let zeroNormalized = (0 - bounds.lowerBound) / span
+                    return size.height * CGFloat(max(0, min(1, 1 - zeroNormalized)))
+                }
+                return size.height
+            }
+
+            func points(for series: [DataPoint], mirrored: Bool) -> [CGPoint] {
+                guard series.count > 1 else { return [] }
+                let step = size.width / CGFloat(series.count - 1)
+                return series.enumerated().map { index, point in
+                    let value = mirrored ? -point.value : point.value
+                    let normalized = (value - bounds.lowerBound) / span
+                    return CGPoint(
+                        x: CGFloat(index) * step,
+                        y: size.height * CGFloat(max(0, min(1, 1 - normalized)))
+                    )
+                }
+            }
+
+            let baseline = baselineY()
+
+            // Primary filled area + line
+            let pts = points(for: data, mirrored: false)
+            if pts.count > 1 {
+                var area = Path()
+                area.move(to: CGPoint(x: pts[0].x, y: baseline))
+                for point in pts { area.addLine(to: point) }
+                area.addLine(to: CGPoint(x: pts[pts.count - 1].x, y: baseline))
+                area.closeSubpath()
+                context.fill(
+                    area,
+                    with: .linearGradient(
+                        Gradient(colors: [color.opacity(0.8), color.opacity(0.1)]),
+                        startPoint: CGPoint(x: 0, y: fillToBaseline && pts[0].y < baseline ? baseline : 0),
+                        endPoint: CGPoint(x: 0, y: fillToBaseline && pts[0].y < baseline ? 0 : size.height)
+                    )
                 )
-            )
-            LineMark(
-                x: .value("Time", point.time),
-                y: .value("Value", point.value)
-            )
-            .foregroundStyle(color)
-            .lineStyle(StrokeStyle(lineWidth: 1.5))
+
+                var line = Path()
+                line.move(to: pts[0])
+                for point in pts.dropFirst() { line.addLine(to: point) }
+                context.stroke(line, with: .color(color), lineWidth: 1.5)
+            }
+
+            // Secondary line (mirrored for network upload)
+            if !secondary.isEmpty {
+                let pts2 = points(for: secondary, mirrored: mirrorSecondary)
+                if pts2.count > 1 {
+                    var area = Path()
+                    area.move(to: CGPoint(x: pts2[0].x, y: baseline))
+                    for point in pts2 { area.addLine(to: point) }
+                    area.addLine(to: CGPoint(x: pts2[pts2.count - 1].x, y: baseline))
+                    area.closeSubpath()
+                    context.fill(area, with: .color(secondaryColor.opacity(0.18)))
+
+                    var line = Path()
+                    line.move(to: pts2[0])
+                    for point in pts2.dropFirst() { line.addLine(to: point) }
+                    context.stroke(line, with: .color(secondaryColor), lineWidth: 1.5)
+                }
+            }
         }
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .chartYScale(domain: yDomain)
         .frame(height: height)
+    }
+
+    private var resolvedDomain: ClosedRange<Double> {
+        if let domain { return domain }
+        let all = data.map(\.value) + secondary.map(\.value)
+        let maxVal = all.max() ?? 1
+        return 0...max(maxVal, 1)
     }
 }
 

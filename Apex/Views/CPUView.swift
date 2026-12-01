@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 
 struct CPUView: View {
     let cpu: CPUData

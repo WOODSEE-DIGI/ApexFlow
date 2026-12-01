@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 
 struct MemoryView: View {
     let memory: MemoryData

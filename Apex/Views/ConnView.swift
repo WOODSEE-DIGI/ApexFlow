@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 import CoreBluetooth
 import AppKit
 
@@ -221,26 +220,15 @@ private struct TBSparkline: View {
     let readHistory: [DataPoint]
     let writeHistory: [DataPoint]
 
-    private var peak: Double {
-        max(readHistory.map(\.value).max() ?? 0,
-            writeHistory.map(\.value).max() ?? 0,
-            1_048_576)
-    }
-
     var body: some View {
-        Chart {
-            ForEach(readHistory) { p in
-                AreaMark(x: .value("t", p.time), y: .value("r", p.value))
-                    .foregroundStyle(Theme.diskRead.opacity(0.5))
-            }
-            ForEach(writeHistory) { p in
-                LineMark(x: .value("t", p.time), y: .value("w", p.value))
-                    .foregroundStyle(Theme.diskWrite).lineStyle(StrokeStyle(lineWidth: 1))
-            }
-        }
-        .chartXAxis(.hidden).chartYAxis(.hidden)
-        .chartYScale(domain: 0...peak)
-        .frame(width: 50, height: 16)
+        SparklineView(
+            data: readHistory,
+            color: Theme.diskRead,
+            height: 16,
+            secondary: writeHistory,
+            secondaryColor: Theme.diskWrite
+        )
+        .frame(width: 50)
     }
 }
 
@@ -308,26 +296,15 @@ private struct USBSparkline: View {
     let readHistory: [DataPoint]
     let writeHistory: [DataPoint]
 
-    private var peak: Double {
-        max(readHistory.map(\.value).max() ?? 0,
-            writeHistory.map(\.value).max() ?? 0,
-            1_048_576)
-    }
-
     var body: some View {
-        Chart {
-            ForEach(readHistory) { p in
-                AreaMark(x: .value("t", p.time), y: .value("r", p.value))
-                    .foregroundStyle(Theme.diskRead.opacity(0.5))
-            }
-            ForEach(writeHistory) { p in
-                LineMark(x: .value("t", p.time), y: .value("w", p.value))
-                    .foregroundStyle(Theme.diskWrite).lineStyle(StrokeStyle(lineWidth: 1))
-            }
-        }
-        .chartXAxis(.hidden).chartYAxis(.hidden)
-        .chartYScale(domain: 0...peak)
-        .frame(width: 45, height: 14)
+        SparklineView(
+            data: readHistory,
+            color: Theme.diskRead,
+            height: 14,
+            secondary: writeHistory,
+            secondaryColor: Theme.diskWrite
+        )
+        .frame(width: 45)
     }
 }
 

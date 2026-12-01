@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 
 struct NetworkView: View {
     let network: NetworkData
@@ -86,32 +85,18 @@ struct NetworkView: View {
                         }
                     }
 
-                    // Dual area chart
+                    // Dual area sparkline (download above / upload below zero)
                     let peak = iface.peakRate
-                    Chart {
-                        ForEach(iface.downloadHistory) { p in
-                            AreaMark(x: .value("t", p.time), y: .value("dl", p.value))
-                                .foregroundStyle(.linearGradient(
-                                    colors: [Theme.netDown.opacity(0.7), Theme.netDown.opacity(0.05)],
-                                    startPoint: .top, endPoint: .bottom))
-                            LineMark(x: .value("t", p.time), y: .value("dl", p.value))
-                                .foregroundStyle(Theme.netDown)
-                                .lineStyle(StrokeStyle(lineWidth: 1.5))
-                        }
-                        ForEach(iface.uploadHistory) { p in
-                            AreaMark(x: .value("t", p.time), y: .value("ul", -p.value))
-                                .foregroundStyle(.linearGradient(
-                                    colors: [Theme.netUp.opacity(0.05), Theme.netUp.opacity(0.7)],
-                                    startPoint: .top, endPoint: .bottom))
-                            LineMark(x: .value("t", p.time), y: .value("ul", -p.value))
-                                .foregroundStyle(Theme.netUp)
-                                .lineStyle(StrokeStyle(lineWidth: 1.5))
-                        }
-                    }
-                    .chartXAxis(.hidden)
-                    .chartYAxis(.hidden)
-                    .chartYScale(domain: -peak...peak)
-                    .frame(height: 60)
+                    SparklineView(
+                        data: iface.downloadHistory,
+                        color: Theme.netDown,
+                        domain: -peak...peak,
+                        height: 60,
+                        secondary: iface.uploadHistory,
+                        secondaryColor: Theme.netUp,
+                        mirrorSecondary: true,
+                        fillToBaseline: true
+                    )
                 } else {
                     Text("No interfaces")
                         .font(.system(size: 10, design: .monospaced))
