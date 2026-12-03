@@ -139,7 +139,8 @@ actor DiskHealthService {
            Date().timeIntervalSince(cachedAt) < deviceNameCacheTTL,
            !deviceNameCache.isEmpty { return }
 
-        let (_, stdout, _) = await run("/usr/bin/system_profiler", arguments: ["SPStorageDataType", "-json"], timeoutSeconds: 30)
+        guard let profiler = Self.systemProfilerPath() else { return }
+        let (_, stdout, _) = await run(profiler, arguments: ["SPStorageDataType", "-json"], timeoutSeconds: 30)
         guard let data = stdout.data(using: .utf8),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let items = json["SPStorageDataType"] as? [[String: Any]]
@@ -478,6 +479,12 @@ actor DiskHealthService {
             }
         }
         return nil
+    }
+
+    /// system_profiler lives in /usr/sbin on macOS, not /usr/bin.
+    private static func systemProfilerPath() -> String? {
+        let candidates = ["/usr/sbin/system_profiler", "/usr/bin/system_profiler"]
+        return candidates.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     // MARK: - Process helper
