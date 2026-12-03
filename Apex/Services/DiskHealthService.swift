@@ -26,13 +26,14 @@ actor DiskHealthService {
 
     /// Returns a fresh health snapshot for a single mounted volume, or nil if
     /// diskutil cannot be queried.
-    func healthSnapshot(for mountPoint: URL, depth: ScanDepth = .full) async -> DiskHealth? {
+    func healthSnapshot(for mountPoint: URL, depth: ScanDepth = .full, forceRefreshDeviceNames: Bool = false) async -> DiskHealth? {
         guard let info = await diskutilInfo(at: mountPoint) else { return nil }
 
         // Physical device model (Seagate / Samsung / etc.) — cached per refresh.
         let physicalName = await physicalDeviceName(
             deviceIdentifier: info.deviceIdentifier,
-            mountPoint: mountPoint
+            mountPoint: mountPoint,
+            forceRefresh: forceRefreshDeviceNames
         )
 
         var health = DiskHealth(
@@ -114,18 +115,27 @@ actor DiskHealthService {
     /// Returns the physical drive model (e.g. "Seagate BarraCuda 4TB") for a
     /// volume, from `system_profiler SPStorageDataType -json`. Results are
     /// cached for one minute because the command is slow.
-    private func physicalDeviceName(deviceIdentifier: String?, mountPoint: URL) async -> String? {
+    private func physicalDeviceName(deviceIdentifier: String?, mountPoint: URL, forceRefresh: Bool = false) async -> String? {
         guard let deviceIdentifier else { return nil }
-        await refreshDeviceNameCacheIfNeeded()
+        await refreshDeviceNameCacheIfNeeded(force: forceRefresh)
 
+        // 1. Exact BSD name (disk7s1).
         if let name = deviceNameCache[deviceIdentifier] { return name }
-        // APFS volumes use diskNsN; the whole-disk BSD name is diskN.
+
+        // 2. Whole-disk BSD name (disk7) — APFS snapshots use diskNsN.
         let wholeDisk = deviceIdentifier.replacingOccurrences(of: "s\\d+$", with: "", options: .regularExpression)
-        return deviceNameCache[wholeDisk]
+        if let name = deviceNameCache[wholeDisk] { return name }
+
+        // 3. Any cached entry sharing the whole-disk prefix (e.g. disk28s3 → disk28s1).
+        if let name = deviceNameCache.first(where: { $0.key.hasPrefix(wholeDisk + "s") }).map(\.value) {
+            return name
+        }
+        return nil
     }
 
-    private func refreshDeviceNameCacheIfNeeded() async {
-        if let cachedAt = deviceNameCacheTime,
+    private func refreshDeviceNameCacheIfNeeded(force: Bool = false) async {
+        if !force,
+           let cachedAt = deviceNameCacheTime,
            Date().timeIntervalSince(cachedAt) < deviceNameCacheTTL,
            !deviceNameCache.isEmpty { return }
 

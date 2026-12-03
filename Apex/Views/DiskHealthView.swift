@@ -100,9 +100,13 @@ struct DiskHealthView: View {
         let service = DiskHealthService.shared
         for volume in disk.disks {
             let url = URL(fileURLWithPath: volume.mountpoint)
-            if let health = await service.healthSnapshot(for: url, depth: .full) {
-                disk.update(health: health, for: volume.id)
-            }
+            // First volume forces a fresh system_profiler device-name cache.
+            let health = await service.healthSnapshot(
+                for: url,
+                depth: .full,
+                forceRefreshDeviceNames: volume.id == disk.disks.first?.id
+            )
+            if let health { disk.update(health: health, for: volume.id) }
             // Yield between drives so a slow external/sleeping disk doesn't
             // monopolize the I/O subsystem.
             try? await Task.sleep(for: .milliseconds(200))

@@ -178,11 +178,23 @@ final class DiskHealthMetricsStore {
     static let shared = DiskHealthMetricsStore()
 
     private let defaultsKey = "apex.diskHealthMetrics.selection"
+    /// Bump when new default-visible metrics are added so existing users get them.
+    private let migrationKey = "apex.diskHealthMetrics.v2.deviceModel"
 
     private(set) var selected: Set<DiskHealthMetric> = []
 
     private init() {
         selected = loadSelection()
+        migrateNewDefaults()
+    }
+
+    private func migrateNewDefaults() {
+        guard !UserDefaults.standard.bool(forKey: migrationKey) else { return }
+        for metric in DiskHealthMetric.allCases where metric.isVisibleByDefault {
+            selected.insert(metric)
+        }
+        saveSelection(selected)
+        UserDefaults.standard.set(true, forKey: migrationKey)
     }
 
     func isSelected(_ metric: DiskHealthMetric) -> Bool {
