@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 /// Storage Health panel for ApexFlow.
 ///
@@ -9,6 +10,11 @@ struct DiskHealthView: View {
 
     @State private var isScanning = false
     @State private var metricStore = DiskHealthMetricsStore.shared
+
+    private var smartctlAvailable: Bool {
+        ["/opt/homebrew/bin/smartctl", "/usr/local/bin/smartctl", "/usr/sbin/smartctl"]
+            .contains { FileManager.default.isExecutableFile(atPath: $0) }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,6 +52,17 @@ struct DiskHealthView: View {
                 Text("Scanning…")
                     .font(.system(size: 9, design: .monospaced))
                     .foregroundStyle(Theme.subtext0)
+            }
+            if !smartctlAvailable {
+                Button {
+                    NSWorkspace.shared.open(URL(string: "https://brew.sh")!)
+                } label: {
+                    Label("Full HDD details: brew install smartmontools", systemImage: "info.circle")
+                        .font(.system(size: 9, design: .monospaced))
+                        .foregroundStyle(Theme.blue)
+                }
+                .buttonStyle(.plain)
+                .help("Install smartmontools for serial/firmware on spinning HDDs")
             }
             metricsMenu
             Button {
@@ -273,6 +290,21 @@ private struct DiskHealthRow: View {
         case .deviceModel:
             guard let v = health.physicalDeviceName else { return nil }
             return (metric.displayName, v, Theme.blue)
+        case .firmwareRevision:
+            guard let v = health.firmwareRevision else { return nil }
+            return (metric.displayName, v, Theme.teal)
+        case .serialNumber:
+            guard let v = health.serialNumber else { return nil }
+            return (metric.displayName, v, Theme.overlay0)
+        case .linkSpeed:
+            guard let v = health.linkSpeed else { return nil }
+            return (metric.displayName, v, Theme.overlay0)
+        case .trimSupport:
+            guard let v = health.trimSupported else { return nil }
+            return (metric.displayName, v ? "Yes" : "No", v ? Theme.green : Theme.overlay0)
+        case .mediumType:
+            guard let v = health.mediumType else { return nil }
+            return (metric.displayName, v.uppercased(), Theme.overlay0)
         case .isSSD:
             guard let v = health.isSSD else { return nil }
             return (metric.displayName, v ? "SSD" : "HDD", Theme.overlay0)

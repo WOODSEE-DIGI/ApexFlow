@@ -14,6 +14,17 @@ actor DiskHealthService {
     private var deviceNameCacheTime: Date?
     private let deviceNameCacheTTL: TimeInterval = 60
 
+    /// Detailed physical-drive identity keyed by whole-disk BSD name.
+    struct DriveIdentity: Sendable {
+        var model: String?
+        var firmware: String?
+        var serial: String?
+        var linkSpeed: String?
+        var trimSupported: Bool?
+        var mediumType: String?
+    }
+    private var driveIdentityCache: [String: DriveIdentity] = [:]
+
     enum ScanDepth {
         /// Lightweight snapshot: diskutil info only. Safe for automatic periodic
         /// collection because it does not touch the filesystem or wake sleeping drives.
@@ -41,6 +52,12 @@ actor DiskHealthService {
             smartStatus: info.smartStatus,
             busProtocol: info.busProtocol,
             physicalDeviceName: physicalName,
+            firmwareRevision: nil,
+            serialNumber: nil,
+            linkSpeed: nil,
+            trimSupported: nil,
+            mediumType: nil,
+            identityFromSmartctl: false,
             isSSD: info.isSolidState,
             temperatureC: nil,
             powerOnHours: nil,
@@ -65,6 +82,29 @@ actor DiskHealthService {
             gSenseErrorRate: nil,
             multiZoneErrorCount: nil
         )
+
+        // Enrich with physical-drive identity (model/firmware/serial/link).
+        // APFS volumes use synthetic disk numbers (disk7s1) that don't match
+        // the NVMe physical disk (disk6), so resolve via APFSPhysicalStores.
+        var identityKey = info.parentWholeDisk ?? info.deviceIdentifier ?? ""
+        for store in info.apfsPhysicalStores {
+            let physicalWhole = store.replacingOccurrences(of: "s\\d+$", with: "", options: .regularExpression)
+            if driveIdentityCache[physicalWhole] != nil {
+                identityKey = physicalWhole
+                break
+            }
+        }
+        if var identity = driveIdentityCache[identityKey] {
+            if identity.model == nil { identity.model = physicalName }
+            health.physicalDeviceName = identity.model ?? physicalName
+            health.firmwareRevision = identity.firmware
+            health.serialNumber = identity.serial
+            health.linkSpeed = identity.linkSpeed
+            health.trimSupported = identity.trimSupported
+            health.mediumType = identity.mediumType
+        } else if let physicalName {
+            health.physicalDeviceName = physicalName
+        }
 
         // Free space percentage.
         if let total = info.totalSize, total > 0, let free = info.freeSpace {
@@ -96,10 +136,13 @@ actor DiskHealthService {
         health.timeMachineLastBackup = await timeMachineLatestBackup()
 
         // Enhance with smartctl if available (often requires root, so failure
-        // is acceptable; we still keep the diskutil baseline).
-        if let wholeDisk = info.parentWholeDisk ?? info.deviceIdentifier,
-           smartctlPath() != nil {
-            let smart = await smartctlHealth(for: wholeDisk)
+        // is acceptable; we still keep the diskutil baseline). Prefer the real
+        // physical store over the synthetic APFS container disk number.
+        let smartTarget = info.apfsPhysicalStores.first
+            ?? info.parentWholeDisk
+            ?? info.deviceIdentifier
+        if let smartTarget, smartctlPath() != nil {
+            let smart = await smartctlHealth(for: smartTarget)
             merge(smart: smart, into: &health)
         }
 
@@ -150,14 +193,54 @@ actor DiskHealthService {
         for item in items {
             guard let bsd = item["bsd_name"] as? String else { continue }
             var name: String?
+            var medium: String?
             if let physical = item["physical_drive"] as? [String: Any] {
                 name = physical["device_name"] as? String
+                medium = physical["medium_type"] as? String
             }
             if name == nil { name = item["device_name"] as? String }
             if let name, !name.isEmpty { map[bsd] = name }
+            if let medium, !medium.isEmpty {
+                driveIdentityCache[bsd] = DriveIdentity(model: name, mediumType: medium)
+            } else if let name, !name.isEmpty {
+                driveIdentityCache[bsd] = DriveIdentity(model: name)
+            }
         }
         deviceNameCache = map
         deviceNameCacheTime = Date()
+
+        // NVMe controllers carry firmware, serial and link details.
+        await refreshNVMeIdentity(force: force)
+    }
+
+    private func refreshNVMeIdentity(force: Bool) async {
+        guard let profiler = Self.systemProfilerPath() else { return }
+        let (_, stdout, _) = await run(profiler, arguments: ["SPNVMeDataType", "-json"], timeoutSeconds: 30)
+        guard let data = stdout.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let controllers = json["SPNVMeDataType"] as? [[String: Any]]
+        else { return }
+
+        for controller in controllers {
+            guard let drives = controller["_items"] as? [[String: Any]] else { continue }
+            for drive in drives {
+                guard let bsd = drive["bsd_name"] as? String else { continue }
+                var speed: String?
+                if let link = drive["spnvme_linkspeed"] as? String,
+                   let width = drive["spnvme_linkwidth"] as? String {
+                    speed = "\(link) \(width)"
+                } else if let link = drive["spnvme_linkspeed"] as? String {
+                    speed = link
+                }
+                var identity = driveIdentityCache[bsd] ?? DriveIdentity()
+                identity.model = drive["device_model"] as? String ?? identity.model
+                identity.firmware = drive["device_revision"] as? String
+                identity.serial = drive["device_serial"] as? String
+                identity.linkSpeed = speed
+                identity.trimSupported = (drive["spnvme_trim_support"] as? String)?.lowercased() == "yes"
+                driveIdentityCache[bsd] = identity
+            }
+        }
     }
 
     // MARK: - diskutil
@@ -173,6 +256,8 @@ actor DiskHealthService {
         var totalSize: Int64?
         var freeSpace: Int64?
         var apfsContainerReference: String?
+        /// Physical store BSD names (e.g. disk6s2) that back an APFS volume.
+        var apfsPhysicalStores: [String] = []
     }
 
     private func diskutilInfo(at url: URL) async -> DiskutilInfo? {
@@ -195,7 +280,8 @@ actor DiskHealthService {
             isSolidState: plist["SolidState"] as? Bool,
             totalSize: (plist["TotalSize"] as? NSNumber)?.int64Value,
             freeSpace: (plist["FreeSpace"] as? NSNumber)?.int64Value,
-            apfsContainerReference: plist["APFSContainerReference"] as? String
+            apfsContainerReference: plist["APFSContainerReference"] as? String,
+            apfsPhysicalStores: Self.parsePhysicalStores(plist["APFSPhysicalStores"])
         )
     }
 
@@ -327,6 +413,13 @@ actor DiskHealthService {
             status: .unknown,
             smartStatus: nil,
             busProtocol: nil,
+            physicalDeviceName: nil,
+            firmwareRevision: nil,
+            serialNumber: nil,
+            linkSpeed: nil,
+            trimSupported: nil,
+            mediumType: nil,
+            identityFromSmartctl: true,
             isSSD: nil,
             temperatureC: nil,
             powerOnHours: nil,
@@ -355,6 +448,24 @@ actor DiskHealthService {
         let lines = stdout.split(separator: "\n", omittingEmptySubsequences: false)
         for line in lines {
             let text = String(line)
+
+            // Device identity from smartctl (works for HDDs too).
+            if text.lowercased().hasPrefix("device model:") || text.lowercased().hasPrefix("product:") {
+                health.physicalDeviceName = Self.valueAfterColon(text)
+            }
+            if text.lowercased().hasPrefix("serial number:") || text.lowercased().hasPrefix("serial id:") {
+                health.serialNumber = Self.valueAfterColon(text)
+            }
+            if text.lowercased().hasPrefix("firmware version:") || text.lowercased().hasPrefix("revision:") {
+                health.firmwareRevision = Self.valueAfterColon(text)
+            }
+            if text.lowercased().hasPrefix("rotation rate:") {
+                let value = Self.valueAfterColon(text) ?? ""
+                health.mediumType = value.lowercased().contains("rpm") ? "hdd" : "ssd"
+            }
+            if text.lowercased().hasPrefix("solid state device:") {
+                health.mediumType = "ssd"
+            }
 
             if text.contains("SMART overall-health self-assessment test result: PASSED") {
                 health.status = .healthy
@@ -439,6 +550,12 @@ actor DiskHealthService {
     private func merge(smart: DiskHealth?, into health: inout DiskHealth) {
         guard let smart else { return }
         if smart.status != .unknown { health.status = smart.status }
+        // Identity: smartctl fills gaps; NVMe values take precedence.
+        if health.physicalDeviceName == nil { health.physicalDeviceName = smart.physicalDeviceName }
+        if health.firmwareRevision == nil { health.firmwareRevision = smart.firmwareRevision }
+        if health.serialNumber == nil { health.serialNumber = smart.serialNumber }
+        if health.mediumType == nil { health.mediumType = smart.mediumType }
+        if smart.identityFromSmartctl { health.identityFromSmartctl = true }
         if let v = smart.temperatureC { health.temperatureC = v }
         if let v = smart.powerOnHours { health.powerOnHours = v }
         if let v = smart.wearLevelPercent { health.wearLevelPercent = v }
@@ -457,6 +574,19 @@ actor DiskHealthService {
     }
 
     // MARK: - Parsing helpers
+
+    private static func parsePhysicalStores(_ value: Any?) -> [String] {
+        guard let array = value as? [[String: Any]] else { return [] }
+        return array.compactMap { entry in
+            (entry["APFSPhysicalStore"] as? String) ?? (entry["PhysicalStore"] as? String)
+        }
+    }
+
+    private static func valueAfterColon(_ line: String) -> String? {
+        guard let colon = line.firstIndex(of: ":") else { return nil }
+        let value = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
+        return value.isEmpty ? nil : value
+    }
 
     private func intValue(from line: String) -> Int? {
         let digits = line.components(separatedBy: CharacterSet.decimalDigits.inverted)

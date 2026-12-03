@@ -14,6 +14,18 @@ struct DiskHealth: Codable, Sendable, Hashable {
     var busProtocol: String?
     /// Physical drive model from system_profiler, e.g. "Seagate BarraCuda 4TB".
     var physicalDeviceName: String?
+    /// Firmware / device revision from SPNVMeDataType (e.g. "12237").
+    var firmwareRevision: String?
+    /// Drive serial number from SPNVMeDataType or smartctl.
+    var serialNumber: String?
+    /// NVMe link speed/width (e.g. "16.0 GT/s x4").
+    var linkSpeed: String?
+    /// Whether TRIM is supported (NVMe) — nil when unknown.
+    var trimSupported: Bool?
+    /// medium_type from system_profiler ("ssd"/"hdd").
+    var mediumType: String?
+    /// Set when smartctl (smartmontools) provided the identity fields.
+    var identityFromSmartctl = false
     var isSSD: Bool?
     var temperatureC: Int?
     var powerOnHours: Int?
@@ -110,6 +122,11 @@ enum DiskHealthMetric: String, CaseIterable, Codable, Identifiable {
     case busProtocol
     case isSSD
     case deviceModel
+    case firmwareRevision
+    case serialNumber
+    case linkSpeed
+    case trimSupport
+    case mediumType
 
     var id: String { rawValue }
 
@@ -138,6 +155,11 @@ enum DiskHealthMetric: String, CaseIterable, Codable, Identifiable {
         case .busProtocol:          return "Bus/protocol"
         case .isSSD:                return "SSD"
         case .deviceModel:          return "Device model"
+        case .firmwareRevision:     return "Firmware"
+        case .serialNumber:         return "Serial number"
+        case .linkSpeed:            return "Link speed"
+        case .trimSupport:          return "TRIM support"
+        case .mediumType:           return "Medium type"
         }
     }
 
@@ -151,7 +173,8 @@ enum DiskHealthMetric: String, CaseIterable, Codable, Identifiable {
         case .freeSpace, .filesystemVerify, .fileVault,
              .encryption, .timeMachineBackup:
             return "Volume / System"
-        case .busProtocol, .isSSD, .deviceModel:
+        case .busProtocol, .isSSD, .deviceModel, .firmwareRevision,
+             .serialNumber, .linkSpeed, .trimSupport, .mediumType:
             return "Identity"
         }
     }
@@ -160,7 +183,8 @@ enum DiskHealthMetric: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .smartStatus, .healthScore, .freeSpace, .temperature, .powerOnHours,
              .reallocatedSectors, .pendingSectors, .wearLevel, .percentageUsed,
-             .fileVault, .encryption, .timeMachineBackup, .deviceModel:
+             .fileVault, .encryption, .timeMachineBackup, .deviceModel,
+             .firmwareRevision, .serialNumber:
             return true
         default:
             return false
