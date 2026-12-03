@@ -9,6 +9,7 @@ struct DiskHealthView: View {
     let disk: DiskData
 
     @State private var isScanning = false
+    @State private var showingSmartctlHelp = false
     @State private var metricStore = DiskHealthMetricsStore.shared
 
     private var smartctlAvailable: Bool {
@@ -55,14 +56,17 @@ struct DiskHealthView: View {
             }
             if !smartctlAvailable {
                 Button {
-                    NSWorkspace.shared.open(URL(string: "https://brew.sh")!)
+                    showingSmartctlHelp.toggle()
                 } label: {
-                    Label("Full HDD details: brew install smartmontools", systemImage: "info.circle")
+                    Label("Full HDD details", systemImage: "info.circle")
                         .font(.system(size: 9, design: .monospaced))
                         .foregroundStyle(Theme.blue)
                 }
                 .buttonStyle(.plain)
                 .help("Install smartmontools for serial/firmware on spinning HDDs")
+                .popover(isPresented: $showingSmartctlHelp) {
+                    SmartctlHelpPopover()
+                }
             }
             metricsMenu
             Button {
@@ -407,5 +411,92 @@ private struct CapacityBar: View {
             .font(.system(size: 8, design: .monospaced))
             .foregroundStyle(Theme.overlay0)
         }
+    }
+}
+
+// MARK: - Smartctl help popover
+
+private struct SmartctlHelpPopover: View {
+    @Environment(ThemeStore.self) private var theme
+    @State private var copied = false
+
+    private let installCommand = "brew install smartmontools"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Full HDD details", systemImage: "externaldrive.badge.gearshape")
+                .font(.system(size: 13, weight: .bold))
+
+            Text("macOS does not expose serial numbers or firmware for spinning HDDs. Installing smartmontools (which provides smartctl) unlocks these fields for all drives:")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                bullet("Serial number and firmware revision")
+                bullet("Full S.M.A.R.T. attributes (temperature, power-on hours, reallocated sectors)")
+                bullet("Detailed health self-assessment")
+            }
+
+            Text("smartmontools is a well-known open-source S.M.A.R.T. monitoring suite. It is read-only and safe to install.")
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 8) {
+                Text(installCommand)
+                    .font(.system(size: 11, design: .monospaced))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(Theme.surface0)
+                    .cornerRadius(5)
+                    .textSelection(.enabled)
+
+                Button {
+                    copyToClipboard(installCommand)
+                    copied = true
+                } label: {
+                    Image(systemName: copied ? "checkmark" : "doc.on.clipboard")
+                        .font(.system(size: 12))
+                }
+                .buttonStyle(.bordered)
+                .help("Copy install command")
+            }
+
+            HStack(spacing: 12) {
+                Button {
+                    if let url = URL(string: "https://formulae.brew.sh/formula/smartmontools") {
+                        NSWorkspace.shared.open(url)
+                    }
+                } label: {
+                    Label("Package page", systemImage: "safari")
+                }
+                .buttonStyle(.borderless)
+
+                Spacer()
+            }
+
+            Text("After installing, click Refresh in this panel.")
+                .font(.system(size: 10, design: .monospaced))
+                .foregroundStyle(.secondary)
+        }
+        .padding(16)
+        .frame(width: 340)
+        .background(theme.base)
+    }
+
+    private func bullet(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            Text("•")
+                .foregroundStyle(Theme.blue)
+            Text(text)
+                .font(.system(size: 11))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func copyToClipboard(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
     }
 }
