@@ -43,7 +43,8 @@ struct BackgroundItemsView: View {
             footer
         }
         .background(theme.base)
-        .task { if data.items.isEmpty { await data.scan() } }
+        // No automatic scan here: sfltool requests admin rights and prompts
+        // macOS on every launch. Only the explicit Scan button calls scan().
         .sheet(isPresented: $showingPlan) { planSheet }
         .alert(
             "Apply Result",

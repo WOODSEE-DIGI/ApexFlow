@@ -130,6 +130,13 @@ private struct DiskHealthRow: View {
                     Text(volume.name)
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .foregroundStyle(Theme.text)
+                    if let model = health?.physicalDeviceName, !model.isEmpty {
+                        Text(model)
+                            .font(.system(size: 8, design: .monospaced))
+                            .foregroundStyle(Theme.overlay0)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
                     if volume.healthWarnReplace {
                         Label("Replace recommended", systemImage: "exclamationmark.triangle.fill")
                             .font(.system(size: 9, weight: .bold, design: .monospaced))
@@ -259,6 +266,9 @@ private struct DiskHealthRow: View {
         case .busProtocol:
             guard let v = health.busProtocol else { return nil }
             return (metric.displayName, v, Theme.overlay0)
+        case .deviceModel:
+            guard let v = health.physicalDeviceName else { return nil }
+            return (metric.displayName, v, Theme.blue)
         case .isSSD:
             guard let v = health.isSSD else { return nil }
             return (metric.displayName, v ? "SSD" : "HDD", Theme.overlay0)

@@ -12,6 +12,8 @@ struct DiskHealth: Codable, Sendable, Hashable {
     var status: Status
     var smartStatus: String?
     var busProtocol: String?
+    /// Physical drive model from system_profiler, e.g. "Seagate BarraCuda 4TB".
+    var physicalDeviceName: String?
     var isSSD: Bool?
     var temperatureC: Int?
     var powerOnHours: Int?
@@ -107,6 +109,7 @@ enum DiskHealthMetric: String, CaseIterable, Codable, Identifiable {
     case timeMachineBackup
     case busProtocol
     case isSSD
+    case deviceModel
 
     var id: String { rawValue }
 
@@ -134,6 +137,7 @@ enum DiskHealthMetric: String, CaseIterable, Codable, Identifiable {
         case .timeMachineBackup:    return "Time Machine backup"
         case .busProtocol:          return "Bus/protocol"
         case .isSSD:                return "SSD"
+        case .deviceModel:          return "Device model"
         }
     }
 
@@ -147,7 +151,7 @@ enum DiskHealthMetric: String, CaseIterable, Codable, Identifiable {
         case .freeSpace, .filesystemVerify, .fileVault,
              .encryption, .timeMachineBackup:
             return "Volume / System"
-        case .busProtocol, .isSSD:
+        case .busProtocol, .isSSD, .deviceModel:
             return "Identity"
         }
     }
@@ -156,7 +160,7 @@ enum DiskHealthMetric: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .smartStatus, .healthScore, .freeSpace, .temperature, .powerOnHours,
              .reallocatedSectors, .pendingSectors, .wearLevel, .percentageUsed,
-             .fileVault, .encryption, .timeMachineBackup:
+             .fileVault, .encryption, .timeMachineBackup, .deviceModel:
             return true
         default:
             return false

@@ -193,14 +193,10 @@ final class SystemMonitor {
         // enrich warnings with investigation findings and handle user actions.
         SystemThreatMonitor.shared.networkLeakData = networkLeak
 
-        // Background item inventory — refresh periodically for the menu-bar
-        // companion's counts / new-item alerts (15 min, low priority).
-        tasks.append(Task { [weak self] in
-            while !Task.isCancelled {
-                await BackgroundItemData.shared.scan()
-                try? await Task.sleep(for: .seconds(900))
-            }
-        })
+        // Background item inventory is intentionally on-demand only: the
+        // Background Items panel calls scan() when opened (and has a Scan button).
+        // A periodic scan ran '/usr/bin/sfltool dumpbtm' every 15 minutes, which
+        // triggered a macOS admin-authorization prompt every time.
 
         // Malware monitoring — engine status, optional signature update, and
         // scheduled scans of watched folders. Cadence follows user settings.

@@ -8,6 +8,12 @@ actor DiskHealthService {
 
     init() {}
 
+    /// Cache of BSD name → physical device model from system_profiler.
+    /// system_profiler is slow (several seconds), so refresh it at most once a minute.
+    private var deviceNameCache: [String: String] = [:]
+    private var deviceNameCacheTime: Date?
+    private let deviceNameCacheTTL: TimeInterval = 60
+
     enum ScanDepth {
         /// Lightweight snapshot: diskutil info only. Safe for automatic periodic
         /// collection because it does not touch the filesystem or wake sleeping drives.
@@ -23,10 +29,17 @@ actor DiskHealthService {
     func healthSnapshot(for mountPoint: URL, depth: ScanDepth = .full) async -> DiskHealth? {
         guard let info = await diskutilInfo(at: mountPoint) else { return nil }
 
+        // Physical device model (Seagate / Samsung / etc.) — cached per refresh.
+        let physicalName = await physicalDeviceName(
+            deviceIdentifier: info.deviceIdentifier,
+            mountPoint: mountPoint
+        )
+
         var health = DiskHealth(
             status: statusFromDiskutil(info),
             smartStatus: info.smartStatus,
             busProtocol: info.busProtocol,
+            physicalDeviceName: physicalName,
             isSSD: info.isSolidState,
             temperatureC: nil,
             powerOnHours: nil,
@@ -94,6 +107,46 @@ actor DiskHealthService {
         }
 
         return health
+    }
+
+    // MARK: - Physical device model (system_profiler)
+
+    /// Returns the physical drive model (e.g. "Seagate BarraCuda 4TB") for a
+    /// volume, from `system_profiler SPStorageDataType -json`. Results are
+    /// cached for one minute because the command is slow.
+    private func physicalDeviceName(deviceIdentifier: String?, mountPoint: URL) async -> String? {
+        guard let deviceIdentifier else { return nil }
+        await refreshDeviceNameCacheIfNeeded()
+
+        if let name = deviceNameCache[deviceIdentifier] { return name }
+        // APFS volumes use diskNsN; the whole-disk BSD name is diskN.
+        let wholeDisk = deviceIdentifier.replacingOccurrences(of: "s\\d+$", with: "", options: .regularExpression)
+        return deviceNameCache[wholeDisk]
+    }
+
+    private func refreshDeviceNameCacheIfNeeded() async {
+        if let cachedAt = deviceNameCacheTime,
+           Date().timeIntervalSince(cachedAt) < deviceNameCacheTTL,
+           !deviceNameCache.isEmpty { return }
+
+        let (_, stdout, _) = await run("/usr/bin/system_profiler", arguments: ["SPStorageDataType", "-json"], timeoutSeconds: 30)
+        guard let data = stdout.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let items = json["SPStorageDataType"] as? [[String: Any]]
+        else { return }
+
+        var map: [String: String] = [:]
+        for item in items {
+            guard let bsd = item["bsd_name"] as? String else { continue }
+            var name: String?
+            if let physical = item["physical_drive"] as? [String: Any] {
+                name = physical["device_name"] as? String
+            }
+            if name == nil { name = item["device_name"] as? String }
+            if let name, !name.isEmpty { map[bsd] = name }
+        }
+        deviceNameCache = map
+        deviceNameCacheTime = Date()
     }
 
     // MARK: - diskutil
