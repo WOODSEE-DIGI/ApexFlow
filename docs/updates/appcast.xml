@@ -3,6 +3,14 @@
     <channel>
         <title>ApexFlow</title>
         <item>
+            <title>3.2.1</title>
+            <pubDate>Thu, 03 Dec 2026 17:01:58 +1100</pubDate>
+            <sparkle:version>26</sparkle:version>
+            <sparkle:shortVersionString>3.2.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://WOODSEE-DIGI.github.io/ApexFlow/updates/ApexFlow-3.2.1.zip" length="6840117" type="application/octet-stream"/>
+        </item>
+        <item>
             <title>1.9.3</title>
             <pubDate>Sat, 14 Nov 2026 19:05:27 +1100</pubDate>
             <sparkle:version>14</sparkle:version>
@@ -17,14 +25,6 @@
             <sparkle:shortVersionString>1.9.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <enclosure url="https://WOODSEE-DIGI.github.io/ApexFlow/updates/ApexFlow-1.9.1.zip" length="6525795" type="application/octet-stream"/>
-        </item>
-        <item>
-            <title>1.9</title>
-            <pubDate>Sat, 14 Nov 2026 10:27:15 +1100</pubDate>
-            <sparkle:version>11</sparkle:version>
-            <sparkle:shortVersionString>1.9</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://WOODSEE-DIGI.github.io/ApexFlow/updates/ApexFlow-1.9.zip" length="6525933" type="application/octet-stream"/>
         </item>
     </channel>
 </rss>
