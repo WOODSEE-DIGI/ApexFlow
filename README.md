@@ -31,6 +31,10 @@ Panels live on a draggable, resizable canvas and the entire colour scheme can be
   <img src="Images/ApexFlow-AI-tags.png" alt="Apex Flow showing AI tags in the process list" width="100%">
 </p>
 
+<p align="center">
+  <img src="Images/ApexFlow-Drive-Identity.png" alt="Apex Flow Storage Health showing drive identity and smartmontools help" width="70%">
+</p>
+
 ---
 
 ## Features
