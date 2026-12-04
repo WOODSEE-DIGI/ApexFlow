@@ -11,6 +11,20 @@
 
 **A native macOS system monitor built in Swift 6 / SwiftUI.**
 
+<p align="center">
+  <a href="https://github.com/WOODSEE-DIGI/ApexFlow/raw/main/releases/ApexFlow-3.2.1.dmg">
+    <img src="https://img.shields.io/badge/Download-ApexFlow%203.2.1%20DMG-brightgreen?style=for-the-badge&logo=apple" alt="Download Apex Flow 3.2.1 DMG">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/WOODSEE-DIGI/ApexFlow/raw/main/releases/ApexFlow-3.2.1.dmg"><b>⬇ Download DMG</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/WOODSEE-DIGI/ApexFlow/tree/main/releases"><b>All releases</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/WOODSEE-DIGI/ApexFlow#install"><b>Install instructions</b></a>
+</p>
+
 Apex Flow is a full-featured, open-source replacement for btop, designed specifically for macOS with native access to Apple frameworks. It monitors CPU, memory, disks, network, processes, storage health, AI model activity, and — uniquely — provides real-time visibility into Thunderbolt ports, USB peripherals, Bluetooth devices, MIDI hardware, and OSC network streams.
 
 Panels live on a draggable, resizable canvas and the entire colour scheme can be customised with built-in presets or your own palette.
@@ -112,14 +126,22 @@ ClamAV is optional: install with `brew install clamav`. The panel works read-onl
 
 ## Install
 
-### Homebrew (recommended)
+### Download DMG (easiest)
+
+Grab the latest build directly from this repo:
+
+**[⬇ ApexFlow-3.2.1.dmg](https://github.com/WOODSEE-DIGI/ApexFlow/raw/main/releases/ApexFlow-3.2.1.dmg)**
+
+Open the DMG and drag **Apex Flow** to your Applications folder. All releases are in [`releases/`](https://github.com/WOODSEE-DIGI/ApexFlow/tree/main/releases).
+
+Apex Flow is signed with a Developer ID certificate. On first launch you may see a Gatekeeper prompt because the app was downloaded from the internet; right-click the app and choose **Open**, or click **Open** in the prompt.
+
+### Homebrew
 
 ```bash
 brew tap WOODSEE-DIGI/tap
 brew install --cask apex-flow
 ```
-
-Apex Flow is signed with a Developer ID certificate and notarized by Apple. On first launch you may still see a Gatekeeper prompt because the app was downloaded from the internet; click **Open** to allow it.
 
 ### Build from Source
 

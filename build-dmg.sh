@@ -99,6 +99,11 @@ rm -rf "${STAGING_DIR}"
 echo "🔏 Signing DMG..."
 codesign --sign "${CODE_SIGN_IDENTITY}" --timestamp "${DMG_PATH}"
 
+# Copy into releases/ so the DMG is tracked in git and downloadable from the repo
+mkdir -p ./releases
+cp "${DMG_PATH}" "./releases/$(basename "${DMG_PATH}")"
+echo "📦 Copied to ./releases/$(basename "${DMG_PATH}")"
+
 echo ""
 echo "✨ Build Complete!"
 echo "=================="
